@@ -55,6 +55,7 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
   const [order, setOrder] = useState<TrackedTravelOrder | null>(null);
   const [namePrintOrder, setNamePrintOrder] = useState<PublicApprovedTravelOrderPrint | null>(null);
   const [searchResults, setSearchResults] = useState<TravelOrderSearchResult[]>([]);
+  const [nameDownloadedReferences, setNameDownloadedReferences] = useState<Set<string>>(() => new Set());
   const [loading, setLoading] = useState(Boolean(initialToken));
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -151,22 +152,29 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
 
   const handlePrint = async () => {
     if (!order || order.status !== 'APPROVED') return;
+    if (order.applicant_downloaded_at) return;
     if (printingRef.current) return;
     printingRef.current = true;
     setPrintingLabel(true);
+    setError(null);
     try {
       await travelOrderService.recordPrint(order.id, order.tracking_token);
-    } catch {
-      // Allow browser print even if the audit log call fails
+      setOrder({ ...order, applicant_downloaded_at: new Date().toISOString() });
+      window.print();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to prepare the approved Travel Order.');
     } finally {
       setPrintingLabel(false);
       printingRef.current = false;
-      window.print();
     }
   };
 
   const handlePrintNameSearchResult = async (result: TravelOrderSearchResult) => {
-    if (result.status !== 'APPROVED' || printingRef.current) return;
+    if (
+      result.status !== 'APPROVED' ||
+      nameDownloadedReferences.has(result.reference_number) ||
+      printingRef.current
+    ) return;
     printingRef.current = true;
     setPrintingLabel(true);
     setError(null);
@@ -175,6 +183,7 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
         result.reference_number,
         result.applicant_name
       );
+      setNameDownloadedReferences((references) => new Set(references).add(result.reference_number));
       setNamePrintOrder(printableOrder);
       window.setTimeout(() => {
         try {
@@ -271,8 +280,8 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
           {searchResults.length > 0 && (
             <div className="tracked-details">
               <p className="muted" style={{ marginBottom: '10px' }}>
-                Found <strong>{searchResults.length}</strong> matching applications. Approved Travel Orders
-                can be printed here. Use your private tracking link to view full details or submit corrections.
+                Found <strong>{searchResults.length}</strong> matching applications. Each approved Travel Order
+                can be downloaded once here. Use your private tracking link to view full details or submit corrections.
               </p>
               <div className="table-scroll search-results-desktop">
                 <table className="data-table">
@@ -302,10 +311,14 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
                               type="button"
                               className="btn btn-primary btn-sm"
                               onClick={() => void handlePrintNameSearchResult(item)}
-                              disabled={printingLabel}
+                              disabled={printingLabel || nameDownloadedReferences.has(item.reference_number)}
                             >
                               <Printer size={15} />
-                              {printingLabel ? 'Preparing...' : 'Print'}
+                              {printingLabel
+                                ? 'Preparing...'
+                                : nameDownloadedReferences.has(item.reference_number)
+                                  ? 'Already downloaded'
+                                  : 'Print'}
                             </button>
                           )}
                         </td>
@@ -348,10 +361,14 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
                               type="button"
                               className="btn btn-primary btn-sm"
                               onClick={() => void handlePrintNameSearchResult(item)}
-                              disabled={printingLabel}
+                              disabled={printingLabel || nameDownloadedReferences.has(item.reference_number)}
                             >
                               <Printer size={15} />
-                              {printingLabel ? 'Preparing...' : 'Print Travel Order'}
+                              {printingLabel
+                                ? 'Preparing...'
+                                : nameDownloadedReferences.has(item.reference_number)
+                                  ? 'Already downloaded'
+                                  : 'Print Travel Order'}
                             </button>
                           </dd>
                         </div>
@@ -611,19 +628,23 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
                   <div>
                     <strong>Approved &amp; Ready for Printing</strong>
                     <p className="muted">
-                      Your official Travel Order #{order.travel_order_number} is ready. Click the
-                      button to print or choose &ldquo;Save as PDF&rdquo; in the browser&apos;s print
-                      dialog.
+                      Your official Travel Order #{order.travel_order_number} is ready. You can
+                      download it once. The download is used when the print dialog opens; choose
+                      Print or &ldquo;Save as PDF&rdquo; there.
                     </p>
                   </div>
                   <button
                     type="button"
                     className="btn btn-primary btn-lg"
                     onClick={() => void handlePrint()}
-                    disabled={printingLabel}
+                    disabled={printingLabel || Boolean(order.applicant_downloaded_at)}
                   >
                     <Printer size={18} />
-                    {printingLabel ? 'Preparing...' : 'PRINT TRAVEL ORDER'}
+                    {printingLabel
+                      ? 'Preparing...'
+                      : order.applicant_downloaded_at
+                        ? 'ALREADY DOWNLOADED'
+                        : 'DOWNLOAD / PRINT TRAVEL ORDER'}
                   </button>
                 </div>
               ) : (

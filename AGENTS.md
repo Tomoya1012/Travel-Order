@@ -14,6 +14,7 @@
 - Preserve applicant-name search. The public name-search RPC may return only a reference number, applicant name, status, and submission date. Never return a tracking token, database ID, or full travel details from name search.
 - A tracking token is a bearer credential. Do not put it in search results, logs, analytics, or public URLs other than the private tracking link intentionally issued to the applicant.
 - Full application details and correction resubmission require the private tracking token. Approved Travel Orders may be printed from name-search results through the narrow, audited print RPC, which returns only fields required for the official document.
+- Applicants may download/print each approved Travel Order once across the private tracking link and name-search paths. Active HR/Admin users remain able to download/print without a limit.
 - Never put a Supabase `service_role` key or a deployment proxy credential in frontend code, tracked files, build output, or examples. Use ignored local environment files for local credentials; `.env.example` must contain placeholders only.
 - `SECURITY DEFINER` RPCs must use a fixed `search_path`, validate input, and enforce the caller's authorization internally. Explicitly revoke default `PUBLIC` execution and grant only the intended roles.
 - Keep direct table access protected by RLS. Admin mutations belong in guarded RPCs, and audit records are written by the database functions.
@@ -39,4 +40,5 @@
 - The notification migration `supabase/migrations/20261127021200_admin_submission_notifications.sql` is recorded as applied remotely.
 - The annual-numbering migration `supabase/migrations/20261127031700_reset_to_number_yearly_manila.sql` replaces the `admin_approve_order` RPC used by the frontend. It targets the shared yearly sequence and `0001-YYYY` on the first approval of a Manila calendar year. Verify its remote migration status before relying on the reset.
 - `.github/workflows/supabase-migrations.yml` is on `main`, and `SUPABASE_MIGRATIONS_READY=true` is configured. Keep the required GitHub Actions secrets in GitHub; never put them in the repo. Check the remote migration list after deployment.
+- Applicant one-download enforcement in `supabase/migrations/20261201090000_limit_applicant_travel_order_download.sql` was confirmed applied to hosted Supabase on 2026-12-01. Applicants are limited to one download per approved order; active HR/Admin users remain unlimited.
 - Docker Desktop and WSL were installed locally, and the Supabase CLI successfully pulled the baseline.

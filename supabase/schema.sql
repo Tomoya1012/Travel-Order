@@ -71,6 +71,7 @@ create table if not exists public.travel_orders (
   remarks text,
   print_count integer not null default 0,
   last_printed_at timestamptz,
+  applicant_downloaded_at timestamptz,
   updated_at timestamptz not null default now(),
   constraint travel_orders_dates_valid check (return_date >= departure_date),
   constraint travel_orders_authority_to_number_unique unique (signing_authority, travel_order_number)
@@ -394,6 +395,7 @@ begin
     'approval_date', v_row.approval_date,
     'remarks', v_row.remarks,
     'print_count', v_row.print_count,
+    'applicant_downloaded_at', v_row.applicant_downloaded_at,
     'signatory_name', coalesce(
       v_row.signatory_name_snapshot,
       case when v_row.signing_authority = 'MAYOR' then v_settings.mayor_name else v_settings.vice_mayor_name end
@@ -569,10 +571,12 @@ declare
   v_row public.travel_orders%rowtype;
   v_actor text;
   v_actor_id uuid := null;
+  v_is_admin boolean := false;
 begin
   select * into v_row
   from public.travel_orders
-  where id = p_order_id;
+  where id = p_order_id
+  for update;
 
   if not found then
     raise exception 'Travel order not found.';
@@ -585,7 +589,11 @@ begin
   if public.is_active_admin() then
     select coalesce(email, full_name) into v_actor from public.admin_users where id = auth.uid();
     v_actor_id := auth.uid();
+    v_is_admin := true;
   elsif p_tracking_token is not null and trim(p_tracking_token) = v_row.tracking_token then
+    if v_row.applicant_downloaded_at is not null then
+      raise exception 'This approved Travel Order has already been downloaded by the applicant.';
+    end if;
     v_actor := v_row.applicant_name || ' (Applicant)';
   else
     raise exception 'Unauthorized print action.';
@@ -595,6 +603,10 @@ begin
   set
     print_count = print_count + 1,
     last_printed_at = now(),
+    applicant_downloaded_at = case
+      when v_is_admin then applicant_downloaded_at
+      else now()
+    end,
     updated_at = now()
   where id = v_row.id;
 
@@ -623,6 +635,7 @@ as $$
 declare
   v_order public.travel_orders%rowtype;
   v_settings public.app_settings%rowtype;
+  v_is_admin boolean := false;
 begin
   if length(trim(coalesce(p_reference_number, ''))) = 0
      or length(trim(p_reference_number)) > 50 then
@@ -645,12 +658,22 @@ begin
     raise exception 'Approved Travel Order not found for the provided name and reference.';
   end if;
 
+  v_is_admin := public.is_active_admin();
+
+  if not v_is_admin and v_order.applicant_downloaded_at is not null then
+    raise exception 'This approved Travel Order has already been downloaded by the applicant.';
+  end if;
+
   select * into v_settings from public.app_settings where id = 1;
 
   update public.travel_orders
   set
     print_count = print_count + 1,
     last_printed_at = now(),
+    applicant_downloaded_at = case
+      when v_is_admin then applicant_downloaded_at
+      else now()
+    end,
     updated_at = now()
   where id = v_order.id;
 

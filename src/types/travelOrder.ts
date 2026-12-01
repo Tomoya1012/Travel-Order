@@ -91,6 +91,7 @@ export interface TrackedTravelOrder {
   approval_date: string | null;
   remarks: string | null;
   print_count: number;
+  applicant_downloaded_at: string | null;
   signatory_name: string;
   signatory_title: string;
 }

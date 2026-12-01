@@ -168,7 +168,7 @@ export function UserPortal({ settings, onOpenTracking }: UserPortalProps) {
             </button>
           </div>
           <p className="field-hint">
-            Use this private link to check verification status and print your Travel Order once approved.
+            Use this private link to check verification status and download your Travel Order once after approval.
           </p>
         </div>
 
