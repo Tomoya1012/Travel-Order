@@ -236,6 +236,41 @@ export const travelOrderService = {
     return data as AdminTravelOrder;
   },
 
+  async updateApprovedOrder(
+    orderId: string,
+    input: {
+      applicant_name: string;
+      position: string;
+      destination: string;
+      departure_date: string;
+      return_date: string;
+      purpose: string;
+      transportation: string;
+      accommodation_type: string;
+      persons_contacted: string;
+      department_head: string;
+      remarks?: string;
+    }
+  ): Promise<AdminTravelOrder> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('admin_update_approved_order', {
+      p_order_id: orderId,
+      p_applicant_name: input.applicant_name,
+      p_position: input.position,
+      p_destination: input.destination,
+      p_departure_date: input.departure_date,
+      p_return_date: input.return_date,
+      p_purpose: input.purpose,
+      p_transportation: input.transportation,
+      p_accommodation_type: input.accommodation_type,
+      p_persons_contacted: input.persons_contacted,
+      p_department_head: input.department_head,
+      p_remarks: input.remarks?.trim() || null,
+    });
+    if (error) throw new Error(error.message);
+    return data as AdminTravelOrder;
+  },
+
   async updateSettings(settings: {
     mayor_name: string;
     mayor_title: string;

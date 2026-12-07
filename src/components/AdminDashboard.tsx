@@ -31,6 +31,7 @@ import {
   formatStatusLabel,
   statusBadgeClass,
 } from '../utils/formatters';
+import { CsmResponsesTab } from './CsmResponsesTab';
 import { PrintableTravelOrder } from './PrintableTravelOrder';
 
 interface AdminDashboardProps {
@@ -40,7 +41,7 @@ interface AdminDashboardProps {
   onSignedOut: () => void;
 }
 
-type AdminTab = 'applications' | 'logs' | 'settings';
+type AdminTab = 'applications' | 'logs' | 'csm' | 'settings';
 type BrowserNotificationPermission = NotificationPermission | 'unsupported';
 
 function getBrowserNotificationPermission(): BrowserNotificationPermission {
@@ -77,6 +78,20 @@ export function AdminDashboard({
   const [selectedOrder, setSelectedOrder] = useState<AdminTravelOrder | null>(null);
   const [actionRemarks, setActionRemarks] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
+  const [editingApproved, setEditingApproved] = useState(false);
+  const [editForm, setEditForm] = useState({
+    applicant_name: '',
+    position: '',
+    destination: '',
+    departure_date: '',
+    return_date: '',
+    purpose: '',
+    transportation: '',
+    accommodation_type: '',
+    persons_contacted: '',
+    department_head: '',
+    remarks: '',
+  });
   const [printOrder, setPrintOrder] = useState<AdminTravelOrder | null>(null);
 
   // Settings form
@@ -272,6 +287,67 @@ export function AdminDashboard({
     }
   };
 
+  const handleStartEditApproved = (order: AdminTravelOrder) => {
+    setEditForm({
+      applicant_name: order.applicant_name,
+      position: order.position,
+      destination: order.destination,
+      departure_date: order.departure_date,
+      return_date: order.return_date,
+      purpose: order.purpose,
+      transportation: order.transportation,
+      accommodation_type: order.accommodation_type,
+      persons_contacted: order.persons_contacted,
+      department_head: order.department_head,
+      remarks: order.remarks || '',
+    });
+    setEditingApproved(true);
+    setError(null);
+  };
+
+  const handleSaveApprovedEdit = async () => {
+    if (!selectedOrder || selectedOrder.status !== 'APPROVED') return;
+    if (
+      !editForm.applicant_name.trim() ||
+      !editForm.position.trim() ||
+      !editForm.destination.trim() ||
+      !editForm.departure_date ||
+      !editForm.return_date ||
+      !editForm.purpose.trim() ||
+      !editForm.transportation.trim() ||
+      !editForm.accommodation_type.trim() ||
+      !editForm.persons_contacted.trim() ||
+      !editForm.department_head.trim()
+    ) {
+      setError('All travel order fields are required when editing an approved entry.');
+      return;
+    }
+    if (editForm.return_date < editForm.departure_date) {
+      setError('Return date cannot be earlier than departure date.');
+      return;
+    }
+
+    setActionBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const updated = await travelOrderService.updateApprovedOrder(selectedOrder.id, editForm);
+      setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      setSelectedOrder(updated);
+      setPrintOrder((prev) => (prev?.id === updated.id ? updated : prev));
+      setActionRemarks(updated.remarks || '');
+      setEditingApproved(false);
+      setFeedback(
+        `Updated approved Travel Order ${updated.travel_order_number || updated.reference_number}.`
+      );
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update approved travel order.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handlePrintApproved = async (order: AdminTravelOrder) => {
     if (order.status !== 'APPROVED' || !order.travel_order_number) return;
     setPrintOrder(order);
@@ -326,9 +402,9 @@ export function AdminDashboard({
 
   return (
     <div className="admin-dashboard">
-      <div className="no-print">
+      <div className={tab === 'csm' ? '' : 'no-print'}>
         {/* Top Admin Bar */}
-        <div className="admin-topbar card">
+        <div className="admin-topbar card no-print">
           <div>
             <h2>HR / Admin Travel Order Dashboard</h2>
             <p className="muted">
@@ -383,7 +459,7 @@ export function AdminDashboard({
         </div>
 
         {/* Sub-navigation */}
-        <div className="admin-tabs">
+        <div className="admin-tabs no-print">
           <button
             type="button"
             className={`tab-btn ${tab === 'applications' ? 'active' : ''}`}
@@ -400,6 +476,13 @@ export function AdminDashboard({
           </button>
           <button
             type="button"
+            className={`tab-btn ${tab === 'csm' ? 'active' : ''}`}
+            onClick={() => setTab('csm')}
+          >
+            CSM Surveys
+          </button>
+          <button
+            type="button"
             className={`tab-btn ${tab === 'settings' ? 'active' : ''}`}
             onClick={() => setTab('settings')}
           >
@@ -409,12 +492,12 @@ export function AdminDashboard({
         </div>
 
         {error && (
-          <div className="alert alert-error" role="alert">
+          <div className="alert alert-error no-print" role="alert">
             {error}
           </div>
         )}
         {feedback && (
-          <div className="alert alert-success" role="status">
+          <div className="alert alert-success no-print" role="status">
             {feedback}
           </div>
         )}
@@ -572,6 +655,7 @@ export function AdminDashboard({
                                 onClick={() => {
                                   setSelectedOrder(order);
                                   setActionRemarks(order.remarks || '');
+                                  setEditingApproved(false);
                                   setError(null);
                                 }}
                               >
@@ -647,6 +731,8 @@ export function AdminDashboard({
             </div>
           </div>
         )}
+
+        {tab === 'csm' && <CsmResponsesTab />}
 
         {tab === 'settings' && (
           <div className="settings-grid">
@@ -865,6 +951,138 @@ export function AdminDashboard({
                 )}
               </dl>
 
+              {editingApproved && selectedOrder.status === 'APPROVED' ? (
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label htmlFor="edit-applicant-name">Applicant Name</label>
+                    <input
+                      id="edit-applicant-name"
+                      type="text"
+                      value={editForm.applicant_name}
+                      onChange={(e) => setEditForm({ ...editForm, applicant_name: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-position">Position / Designation</label>
+                    <input
+                      id="edit-position"
+                      type="text"
+                      value={editForm.position}
+                      onChange={(e) => setEditForm({ ...editForm, position: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-department-head">Department Head</label>
+                    <input
+                      id="edit-department-head"
+                      type="text"
+                      value={editForm.department_head}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, department_head: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-destination">Destination</label>
+                    <input
+                      id="edit-destination"
+                      type="text"
+                      value={editForm.destination}
+                      onChange={(e) => setEditForm({ ...editForm, destination: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-departure-date">Departure Date</label>
+                    <input
+                      id="edit-departure-date"
+                      type="date"
+                      value={editForm.departure_date}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, departure_date: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-return-date">Return Date</label>
+                    <input
+                      id="edit-return-date"
+                      type="date"
+                      value={editForm.return_date}
+                      onChange={(e) => setEditForm({ ...editForm, return_date: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-transportation">Transportation</label>
+                    <input
+                      id="edit-transportation"
+                      type="text"
+                      value={editForm.transportation}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, transportation: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-accommodation">Accommodation Type</label>
+                    <input
+                      id="edit-accommodation"
+                      type="text"
+                      value={editForm.accommodation_type}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, accommodation_type: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="form-group form-span-2">
+                    <label htmlFor="edit-purpose">Purpose of Travel</label>
+                    <textarea
+                      id="edit-purpose"
+                      rows={2}
+                      value={editForm.purpose}
+                      onChange={(e) => setEditForm({ ...editForm, purpose: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group form-span-2">
+                    <label htmlFor="edit-persons">Persons to be Contacted</label>
+                    <input
+                      id="edit-persons"
+                      type="text"
+                      value={editForm.persons_contacted}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, persons_contacted: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="form-group form-span-2">
+                    <label htmlFor="edit-remarks">HR / Admin Remarks (optional)</label>
+                    <textarea
+                      id="edit-remarks"
+                      rows={2}
+                      value={editForm.remarks}
+                      onChange={(e) => setEditForm({ ...editForm, remarks: e.target.value })}
+                    />
+                  </div>
+                  <div className="modal-actions form-span-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={actionBusy}
+                      onClick={() => void handleSaveApprovedEdit()}
+                    >
+                      {actionBusy ? 'Saving...' : 'Save Changes'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={actionBusy}
+                      onClick={() => setEditingApproved(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
               <div className="form-group">
                 <label htmlFor="admin-remarks">
                   HR / Admin Remarks (required for Request Correction or Reject)
@@ -949,23 +1167,38 @@ export function AdminDashboard({
                 </button>
 
                 {selectedOrder.status === 'APPROVED' && (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => void handlePrintApproved(selectedOrder)}
-                  >
-                    <Printer size={15} />
-                    PRINT TRAVEL ORDER
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={actionBusy}
+                      onClick={() => handleStartEditApproved(selectedOrder)}
+                    >
+                      EDIT APPROVED ENTRY
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => void handlePrintApproved(selectedOrder)}
+                    >
+                      <Printer size={15} />
+                      PRINT TRAVEL ORDER
+                    </button>
+                  </>
                 )}
               </div>
+                </>
+              )}
             </div>
           </div>
         )}
       </div>
 
       {/* Printable Official Document for Admin */}
-      {printOrder && printOrder.status === 'APPROVED' && printOrder.travel_order_number && (
+      {tab !== 'csm' &&
+        printOrder &&
+        printOrder.status === 'APPROVED' &&
+        printOrder.travel_order_number && (
         <section className="print-only-container">
           <PrintableTravelOrder
             travelOrderNumber={printOrder.travel_order_number}

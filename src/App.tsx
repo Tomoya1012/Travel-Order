@@ -4,11 +4,12 @@ import { travelOrderService } from './services/travelOrderService';
 import type { AdminUser, AppSettings } from './types/travelOrder';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLogin } from './components/AdminLogin';
+import { CsmSurvey } from './components/CsmSurvey';
 import { SetupGuide } from './components/SetupGuide';
 import { TrackingPage } from './components/TrackingPage';
 import { UserPortal } from './components/UserPortal';
 
-type View = 'home' | 'track' | 'admin';
+type View = 'home' | 'track' | 'admin' | 'csm';
 
 const DEFAULT_SETTINGS: AppSettings = {
   id: 1,
@@ -22,6 +23,9 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 function parseRoute(): { view: View; token: string } {
   const path = window.location.pathname;
+  if (path.toLowerCase().startsWith('/csm')) {
+    return { view: 'csm', token: '' };
+  }
   if (path.startsWith('/admin')) {
     return { view: 'admin', token: '' };
   }
@@ -82,13 +86,15 @@ export default function App() {
     setView(nextView);
     setTrackToken(token);
     const url =
-      nextView === 'admin'
-        ? '/admin'
-        : nextView === 'track'
-          ? token
-            ? `/track/${encodeURIComponent(token)}`
-            : '/track'
-          : '/';
+      nextView === 'csm'
+        ? '/CSM'
+        : nextView === 'admin'
+          ? '/admin'
+          : nextView === 'track'
+            ? token
+              ? `/track/${encodeURIComponent(token)}`
+              : '/track'
+            : '/';
     window.history.pushState({}, '', url);
   };
 
@@ -130,6 +136,13 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={`nav-link ${view === 'csm' ? 'active' : ''}`}
+              onClick={() => navigate('csm')}
+            >
+              CSM Survey
+            </button>
+            <button
+              type="button"
               className={`nav-link ${view === 'admin' ? 'active' : ''}`}
               onClick={() => navigate('admin')}
             >
@@ -140,7 +153,9 @@ export default function App() {
       </header>
 
       <main className="main-container">
-        {!isSupabaseConfigured ? (
+        {view === 'csm' ? (
+          <CsmSurvey />
+        ) : !isSupabaseConfigured ? (
           <SetupGuide />
         ) : connectionError ? (
           <section className="card">

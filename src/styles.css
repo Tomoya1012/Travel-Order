@@ -1393,3 +1393,581 @@ textarea:focus {
     color: #64748b;
   }
 }
+
+
+/* ==========================================================================
+   ARTA Client Satisfaction Measurement (CSM) Form (/CSM)
+   ========================================================================== */
+
+.csm-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.csm-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.csm-banner-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.csm-paper {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 1.75rem 2rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.csm-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.csm-control-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.csm-arta-box {
+  border: 1px solid #111827;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  text-align: left;
+  min-width: 175px;
+}
+
+.csm-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0.25rem 0 0.75rem;
+  text-align: center;
+}
+
+.csm-seal {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.csm-republic {
+  font-size: 0.78rem;
+  color: #1e293b;
+}
+
+.csm-municipality {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0b3b75;
+  letter-spacing: 0.02em;
+}
+
+.csm-tagline {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #111827;
+  margin-top: 0.1rem;
+}
+
+.csm-intro {
+  margin: 0 0 0.9rem;
+  font-size: 0.84rem;
+  text-align: justify;
+}
+
+.csm-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.csm-info-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.csm-info-row-split {
+  justify-content: space-between;
+}
+
+.csm-label {
+  font-weight: 500;
+}
+
+.csm-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.csm-inline-field > span,
+.csm-contact-row > span {
+  white-space: nowrap;
+}
+
+.csm-grow {
+  flex: 1 1 220px;
+}
+
+.csm-grow-lg {
+  flex: 1.4 1 280px;
+}
+
+.csm-paper input.csm-line-input {
+  width: auto;
+  border: none;
+  border-bottom: 1px solid #111827;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.85rem;
+  color: #111827;
+  outline: none;
+}
+
+.csm-paper input.csm-line-input:focus {
+  outline: none;
+  border-bottom-color: #0b3b75;
+  background: #f8fafc;
+}
+
+.csm-paper input.csm-line-short {
+  width: 90px;
+}
+
+.csm-paper input.csm-line-xs {
+  width: 56px;
+}
+
+.csm-paper input.csm-line-flex {
+  flex: 1;
+  width: 100%;
+  min-width: 120px;
+}
+
+.csm-paper input.csm-line-wide {
+  flex: 1;
+  width: 100%;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.csm-check-option {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.csm-check-option input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.csm-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1.3px solid #111827;
+  background: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.csm-check-option input[type='checkbox']:focus-visible + .csm-checkbox-box {
+  outline: 2px solid #0b3b75;
+  outline-offset: 1px;
+}
+
+.csm-divider {
+  border: none;
+  border-top: 1px solid #111827;
+  margin: 0.85rem 0;
+}
+
+.csm-instructions {
+  margin: 0 0 0.75rem;
+  font-size: 0.84rem;
+}
+
+.csm-cc-block {
+  margin-bottom: 0.75rem;
+}
+
+.csm-cc-question {
+  display: flex;
+  gap: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+}
+
+.csm-cc-code {
+  min-width: 34px;
+  font-weight: 700;
+}
+
+.csm-cc-options {
+  padding-left: 2.6rem;
+  display: grid;
+  gap: 0.3rem 1.5rem;
+}
+
+.csm-cc-col-1 {
+  grid-template-columns: 1fr;
+}
+
+.csm-cc-col-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.csm-sqd-instructions {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.84rem;
+}
+
+.csm-table-scroll {
+  overflow-x: auto;
+  margin-bottom: 0.9rem;
+}
+
+.csm-sqd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.csm-sqd-table th,
+.csm-sqd-table td {
+  border: 1px solid #111827;
+  padding: 0.35rem 0.4rem;
+  vertical-align: middle;
+}
+
+.csm-sqd-q-col {
+  width: 44%;
+}
+
+.csm-sqd-rate-col {
+  width: 9.3%;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.csm-sqd-head-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.csm-face-icon {
+  width: 30px;
+  height: 30px;
+  color: #1f2937;
+}
+
+.csm-na-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.csm-na-sub {
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.csm-sqd-question-cell {
+  text-align: left;
+  line-height: 1.3;
+}
+
+.csm-sqd-cell {
+  text-align: center;
+  padding: 0 !important;
+}
+
+.csm-sqd-btn {
+  width: 100%;
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0b3b75;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.csm-sqd-btn:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.csm-sqd-btn:disabled {
+  cursor: default;
+  color: #0b3b75;
+  opacity: 1;
+}
+
+.csm-sqd-btn.selected {
+  background: #dbeafe;
+}
+
+.csm-open-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.csm-open-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.csm-paper textarea.csm-open-textarea {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #111827;
+  border-radius: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+  padding: 0.2rem 0.25rem;
+  outline: none;
+}
+
+.csm-paper textarea.csm-open-textarea:focus {
+  outline: none;
+  border-bottom-color: #0b3b75;
+  background: #f8fafc;
+}
+
+.csm-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.csm-thank-you {
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-top: 1.25rem;
+  letter-spacing: 0.03em;
+}
+
+.csm-submit-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 640px) {
+  .csm-paper {
+    padding: 1rem;
+  }
+
+  .csm-top-row {
+    flex-direction: column;
+  }
+
+  .csm-cc-col-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .csm-cc-options {
+    padding-left: 1.25rem;
+  }
+}
+
+@media print {
+  .card:has(.csm-paper) {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .csm-wrapper {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .csm-paper {
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    box-shadow: none;
+    padding: 0.5in 0.65in;
+    font-size: 8.4pt;
+    line-height: 1.24;
+  }
+
+  .csm-top-row {
+    margin-bottom: 0.2rem;
+  }
+
+  .csm-arta-box {
+    font-size: 6.8pt;
+    padding: 0.22rem 0.45rem;
+  }
+
+  .csm-header {
+    margin: 0.1rem 0 0.35rem;
+  }
+
+  .csm-seal {
+    width: 48px;
+    height: 48px;
+  }
+
+  .csm-republic {
+    font-size: 7.5pt;
+  }
+
+  .csm-municipality {
+    font-size: 11pt;
+  }
+
+  .csm-tagline {
+    font-size: 8.8pt;
+  }
+
+  .csm-intro {
+    margin-bottom: 0.4rem;
+    font-size: 8pt;
+  }
+
+  .csm-info-block {
+    gap: 0.3rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .csm-divider {
+    margin: 0.35rem 0;
+  }
+
+  .csm-instructions {
+    margin-bottom: 0.35rem;
+    font-size: 8pt;
+  }
+
+  .csm-cc-block {
+    margin-bottom: 0.35rem;
+  }
+
+  .csm-cc-question {
+    margin-bottom: 0.18rem;
+  }
+
+  .csm-cc-options {
+    gap: 0.16rem 1.2rem;
+  }
+
+  .csm-sqd-instructions {
+    margin: 0.4rem 0 0.25rem;
+    font-size: 8pt;
+  }
+
+  .csm-table-scroll {
+    margin-bottom: 0.4rem;
+    overflow: visible;
+  }
+
+  .csm-sqd-table {
+    font-size: 7.8pt;
+  }
+
+  .csm-sqd-table th,
+  .csm-sqd-table td {
+    padding: 0.18rem 0.28rem;
+  }
+
+  .csm-sqd-rate-col {
+    font-size: 7pt;
+  }
+
+  .csm-sqd-btn {
+    min-height: 22px;
+    font-size: 9.5pt;
+  }
+
+  .csm-face-icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .csm-open-section {
+    gap: 0.3rem;
+    margin-top: 0.25rem;
+  }
+
+  .csm-paper textarea.csm-open-textarea {
+    height: 24px;
+    min-height: 24px;
+    resize: none;
+    font-size: 8.2pt;
+    padding: 0.1rem 0.2rem;
+  }
+
+  .csm-paper input.csm-line-input {
+    font-size: 8.2pt;
+    padding: 0.05rem 0.2rem;
+  }
+
+  .csm-paper input[type='date']::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  .csm-thank-you {
+    margin-top: 0.45rem;
+    font-size: 9pt;
+  }
+
+  .csm-sqd-btn.selected {
+    background: transparent;
+  }
+}
