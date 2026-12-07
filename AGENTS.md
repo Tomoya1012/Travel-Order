@@ -3,7 +3,7 @@
 ## Project map
 
 - This is the Municipality of Anda Online Travel Order System: a React, TypeScript, and Vite frontend backed by Supabase Auth and PostgreSQL.
-- `src/App.tsx` owns the home, tracking, and admin routes. Public application, tracking, and admin screens live in `src/components/`.
+- `src/App.tsx` owns the home, tracking, `/CSM` (`/csm`), and admin routes. Public application, tracking, CSM survey (`CsmSurvey.tsx`), and admin screens (`AdminDashboard.tsx`, `CsmResponsesTab.tsx`) live in `src/components/`.
 - `src/services/travelOrderService.ts` is the frontend's Supabase boundary; shared models are in `src/types/travelOrder.ts`.
 - `supabase/schema.sql` is the full schema reference; incremental hosted database changes belong in `supabase/migrations/` (applied automatically by CI on push to `main`, so manual SQL Editor pastes are not needed).
 - `.github/workflows/supabase-migrations.yml` applies migrations on `main` after the one-time baseline is recorded and the `SUPABASE_MIGRATIONS_READY` Actions variable is enabled.
@@ -21,6 +21,8 @@
 - New-submission desktop alerts use a private Supabase Realtime Broadcast channel restricted to active admins. The event may contain only the reference number; never broadcast the tracking token or full travel-order row.
 - Target numbering behavior: assign official Travel Order numbers at HR approval using the Asia/Manila calendar year. Mayor and Vice Mayor share a sequence; if the year has no numbered order yet, the first approval gets `0001-YYYY`.
 - CSV exports must continue escaping spreadsheet formula prefixes.
+- `public.csm_responses` allows public `INSERT` (`anon`, `authenticated`) and restricts `SELECT` via RLS to active `admin_users` (no `UPDATE` or `DELETE` grants/policies for `anon` or `authenticated`).
+- Editing approved Travel Orders must go through `admin_update_approved_order` (`SECURITY DEFINER`, active-admin-only, `APPROVED`-only guard, writes `APPROVED_ORDER_EDITED` to `audit_logs`, and preserves `travel_order_number`, `reference_number`, and yearly sequence counters).
 - Never deploy or change hosted Supabase state unless the user explicitly requests it. SQL changes in `supabase/schema.sql` are not live until applied to the hosted project.
 - When staging future SQL in `supabase/pending_migrations/`, move it into `supabase/migrations/` only after confirming the hosted baseline, and give it a timestamp later than the latest recorded migration.
 
@@ -42,3 +44,9 @@
 - `.github/workflows/supabase-migrations.yml` is on `main`, and `SUPABASE_MIGRATIONS_READY=true` is configured. Keep the required GitHub Actions secrets in GitHub; never put them in the repo. Check the remote migration list after deployment.
 - Applicant one-download enforcement in `supabase/migrations/20261201090000_limit_applicant_travel_order_download.sql` was confirmed applied to hosted Supabase on 2026-12-01. Applicants are limited to one download per approved order; active HR/Admin users remain unlimited.
 - Docker Desktop and WSL were installed locally, and the Supabase CLI successfully pulled the baseline.
+- Project migrated to this PC with Node.js LTS (`v26.14.0`), `npm` cache/prefix on drive `E:` (`E:\npm-cache`, `E:\npm-global` with `netlify-cli` and `supabase`), and PortableGit on `E:\Tools\Git`.
+- `CSM` branch (`ef921aa`, pushed to `origin/CSM`, not yet merged into `main`) adds:
+  - ARTA Client Satisfaction Measurement (CSM) survey at `/CSM` (`/csm`) with `8.5" × 13"` 1-page print layout, age (`1–120`) and `Service Availed` validation, and `Asia/Manila` default date.
+  - HR **CSM Surveys** tab (`CsmResponsesTab.tsx`) with response listing, Refresh, CSV export, and read-only **View / Print** (isolated from Travel Order `printOrder` and admin UI during print).
+  - HR **EDIT APPROVED ENTRY** workflow (`admin_update_approved_order`) for `APPROVED` Travel Orders.
+- Hosted Supabase migrations `20261207132500_create_csm_responses.sql`, `20261207133200_grant_csm_responses.sql`, and `20261207140000_admin_update_approved_order.sql` are confirmed applied remotely (`supabase migration list --remote`), and `csm_responses` test entries were wiped. Note: `supabase/schema.sql` has not yet been updated with these 3 migrations.
