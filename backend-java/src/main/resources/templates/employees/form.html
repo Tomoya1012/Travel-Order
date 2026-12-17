@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Edit employee' : 'Add employee')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${administrator})}"></header>
+<main id="main" class="container py-5">
+  <a th:href="@{/employees}">Back to employees</a>
+  <h1 class="h2 mt-4" th:text="${editing} ? 'Edit employee' : 'Add employee'"></h1>
+  <p class="text-secondary">Fields marked with * are required.</p>
+  <form class="card p-4 form-card" th:object="${employeeForm}" th:action="${editing} ? @{/employees/{id}/edit(id=${recordId})} : @{/employees/new}" method="post">
+    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert">
+      <p class="mb-1">The employee could not be saved.</p>
+      <ul class="mb-0"><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+    </div>
+    <input th:if="${editing}" type="hidden" th:field="*{version}">
+    <div class="mb-3"><label class="form-label" for="employeeNo">Employee number *</label>
+      <input class="form-control" th:errorclass="is-invalid" th:field="*{employeeNo}" maxlength="50" required aria-describedby="number-help">
+      <div id="number-help" class="form-text">Use a unique number. Employee numbers are case-sensitive.</div>
+    </div>
+    <fieldset class="mt-2"><legend class="h5">Personal details</legend>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6"><label class="form-label" for="lastName">Last name *</label><input class="form-control" th:errorclass="is-invalid" th:field="*{lastName}" maxlength="100" required></div>
+        <div class="col-sm-6"><label class="form-label" for="firstName">First name *</label><input class="form-control" th:errorclass="is-invalid" th:field="*{firstName}" maxlength="100" required></div>
+        <div class="col-sm-8"><label class="form-label" for="middleName">Middle name</label><input class="form-control" th:errorclass="is-invalid" th:field="*{middleName}" maxlength="100"></div>
+        <div class="col-sm-4"><label class="form-label" for="suffix">Suffix</label><input class="form-control" th:errorclass="is-invalid" th:field="*{suffix}" maxlength="20"></div>
+      </div>
+    </fieldset>
+    <fieldset class="mt-3"><legend class="h5">Employment details</legend>
+      <div th:if="${#lists.isEmpty(departments) or #lists.isEmpty(positions)}" class="alert alert-warning" role="status">A system administrator must add an active department and position before this employee can be saved.</div>
+      <div class="mb-3"><label class="form-label" for="departmentId">Department *</label>
+        <select class="form-select" th:errorclass="is-invalid" th:field="*{departmentId}" required>
+          <option value="">Select a department</option>
+          <option th:each="option : ${departments}" th:value="${option.id}" th:text="${option.label + (option.active ? '' : ' (inactive, current assignment)')}"></option>
+        </select>
+      </div>
+      <div class="mb-3"><label class="form-label" for="positionId">Position *</label>
+        <select class="form-select" th:errorclass="is-invalid" th:field="*{positionId}" required>
+          <option value="">Select a position</option>
+          <option th:each="option : ${positions}" th:value="${option.id}" th:text="${option.label + (option.active ? '' : ' (inactive, current assignment)')}"></option>
+        </select>
+      </div>
+      <div class="mb-3"><label class="form-label" for="salary">Salary (PHP)</label><input class="form-control" th:errorclass="is-invalid" th:field="*{salary}" type="number" step="0.01" min="0" max="999999999999.99"></div>
+      <div class="mb-3"><label class="form-label" for="employmentStatus">Employment status</label><input class="form-control" th:errorclass="is-invalid" th:field="*{employmentStatus}" maxlength="50" aria-describedby="status-help"><div id="status-help" class="form-text">Use the wording in the verified personnel record. Leave blank if unconfirmed.</div></div>
+      <div class="mb-3"><label class="form-label" for="dateHired">Date hired</label><input class="form-control" th:errorclass="is-invalid" th:field="*{dateHired}" type="date"></div>
+    </fieldset>
+    <div class="form-check mt-3"><input class="form-check-input" type="checkbox" th:field="*{active}" aria-describedby="active-help"><label class="form-check-label" for="active1">Active employee record</label></div>
+    <p class="form-text mb-4" id="active-help">Deactivation preserves the employee record. Login access is managed separately.</p>
+    <div class="d-flex gap-3 flex-wrap"><button class="btn btn-primary" type="submit">Save employee</button><a class="btn btn-outline-secondary" th:href="@{/employees}">Cancel</a>
+      <a th:if="${editing}" class="btn btn-link" th:href="@{/employees/{id}/edit(id=${recordId})}">Reload saved version</a>
+    </div>
+  </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

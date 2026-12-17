@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Signing authorities')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Signing authorities</h1>
+<a class="btn btn-primary my-3" th:href="@{/admin/signing-authorities/new}">Add assignment</a>
+<p>Dates are inclusive. Department assignments take precedence over LGU-wide assignments. End-date an assignment to preserve its history; deactivate only to withdraw it.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Authority</th><th>Account</th><th>Scope</th><th>From</th><th>Through</th><th>Active</th><th>Action</th></tr></thead><tbody><tr th:each="a : ${authorities}"><td th:text="${a.authorityType}"></td><td th:text="${a.username}"></td><td th:text="${a.departmentName}"></td><td th:text="${a.effectiveFrom}"></td><td th:text="${a.effectiveTo ?: 'No end date'}"></td><td th:text="${a.active}"></td><td><a th:href="@{/admin/signing-authorities/{id}/edit(id=${a.id})}">Edit / end-date</a></td></tr></tbody></table></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,33 @@
+# Optional nginx template, not a chosen hosting target. Replace every REPLACE_* value.
+# nginx and Java must share the same host/network namespace for this loopback contract.
+server {
+    listen 80;
+    server_name REPLACE_DOMAIN;
+    return 308 https://REPLACE_DOMAIN$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name REPLACE_DOMAIN;
+    ssl_certificate REPLACE_CERTIFICATE_PATH;
+    ssl_certificate_key REPLACE_PRIVATE_KEY_PATH;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 3m;
+    # Enable after HTTPS is verified. No includeSubDomains/preload without domain-owner approval.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    # Do not persist URLs/query strings, filenames, request or response bodies in proxy logs.
+    access_log off;
+    error_log REPLACE_PROTECTED_ERROR_LOG warn;
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host REPLACE_DOMAIN;
+        proxy_set_header X-Forwarded-Host REPLACE_DOMAIN;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Port 443;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Forwarded "";
+        proxy_set_header X-Real-IP "";
+        proxy_set_header Connection "";
+        proxy_read_timeout 60s;
+    }
+}

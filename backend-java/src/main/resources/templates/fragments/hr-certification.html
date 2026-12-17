@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="certification" th:if="${certification != null}" class="card p-3 my-3">
+<h2 class="h4">Finalized — HR certification</h2>
+<dl><dt>Certified credit charge</dt><dd th:text="${certification.certified_charge}"></dd>
+<dt>Finalization date</dt><dd th:text="${certification.signed_at}"></dd>
+<dt>Balance before deduction</dt><dd th:text="${certification.balance_before}"></dd>
+<dt>Balance after deduction</dt><dd th:text="${certification.balance_after}"></dd>
+<dt>Ledger transaction</dt><dd th:text="${certification.transaction_id ?: 'No deduction: unpaid leave'}"></dd><th:block th:if="${certification.days_with_pay != null}"><dt>Days with pay (7.C)</dt><dd th:text="${certification.days_with_pay}"></dd><dt>Days without pay (7.C)</dt><dd th:text="${certification.days_without_pay}"></dd></th:block></dl>
+</section></body></html>

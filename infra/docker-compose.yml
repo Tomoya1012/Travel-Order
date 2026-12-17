@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      POSTGRES_DB: hrmis_java
+      POSTGRES_USER: hrmis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      TZ: Asia/Manila
+      PGTZ: Asia/Manila
+    command: ["postgres", "-c", "timezone=Asia/Manila"]
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - hrmis_java_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hrmis -d hrmis_java"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../backend-java
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/hrmis_java
+      DB_USERNAME: hrmis
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8000
+      SPRING_PROFILES_ACTIVE: local
+      TZ: Asia/Manila
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  hrmis_java_data:

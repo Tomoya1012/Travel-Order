@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true)}"></header>
+<main id="main" class="container py-5">
+  <a th:href="@{/accounts}">Back to accounts</a><h1 class="h2 mt-4">Create account</h1>
+  <p class="text-secondary">The user must change their temporary password at first sign-in.</p>
+  <form class="card p-4 form-card" th:object="${accountForm}" th:action="@{/accounts/new}" method="post">
+    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert"><p>Account creation failed. Re-enter the passwords before retrying.</p><ul class="mb-0"><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul></div>
+    <div class="mb-3"><label class="form-label" for="username">Username *</label><input class="form-control" th:field="*{username}" minlength="3" maxlength="100" required autocomplete="off"><div class="form-text">Case-sensitive. Use letters, digits, dots, underscores or hyphens.</div></div>
+    <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" th:field="*{email}" type="email" maxlength="254" autocomplete="off"><div class="form-text">Optional contact information. Password recovery is handled by HR or System Admin.</div></div>
+    <div class="mb-3"><label class="form-label" for="employeeId">Employee record</label><select class="form-select" th:field="*{employeeId}"><option value="">No employee link</option><option th:each="employee : ${employees}" th:value="${employee.id}" th:text="${employee.label}"></option></select><div class="form-text">Only active employees without an existing account are listed.</div></div>
+    <fieldset class="mb-4"><legend class="h5">Roles *</legend><p class="form-text">Select the access this user needs. Government signing authority is assigned separately.</p>
+      <div class="form-check" th:each="role : ${availableRoles}"><input class="form-check-input" type="checkbox" th:field="*{roles}" th:value="${role}"><label class="form-check-label" th:for="${#ids.prev('roles')}" th:text="${#strings.replace(role.name(), '_', ' ')}"></label></div>
+    </fieldset>
+    <div class="mb-3"><label class="form-label" for="temporaryPassword">Temporary password *</label><input class="form-control" id="temporaryPassword" name="temporaryPassword" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-help"><div id="password-help" class="form-text">At least 8 characters, at most 72 UTF-8 bytes. Share it privately with the verified user.</div></div>
+    <div class="mb-3"><label class="form-label" for="confirmPassword">Confirm temporary password *</label><input class="form-control" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required></div>
+    <div class="mb-4"><label class="form-label" for="operatorPassword">Your current password *</label><input class="form-control" id="operatorPassword" name="operatorPassword" type="password" autocomplete="current-password" required><div class="form-text">Confirm your own identity before creating this account.</div></div>
+    <div class="d-flex gap-3"><button class="btn btn-primary" type="submit">Create account</button><a class="btn btn-outline-secondary" th:href="@{/accounts}">Cancel</a></div>
+  </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

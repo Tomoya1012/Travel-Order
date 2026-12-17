@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('VL / SL accrual preview')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">VL / SL accrual preview</h1>
+<p>Use HR-verified service facts. A calendar month or work schedule alone does not establish credited service. This preview never posts credits.</p>
+<form method="post" th:action="@{/leave-calculations/accrual}" th:object="${form}"><div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div>
+<label for="employeeId" class="form-label mt-3">Employee</label><select id="employeeId" class="form-select" th:field="*{employeeId}"><option value="">Select…</option><option th:each="item : ${employees}" th:value="${item.id}" th:text="${item.label}"></option></select>
+<label for="startDate" class="form-label mt-3">Service period start</label><input id="startDate" class="form-control" type="date" th:field="*{startDate}" required>
+<label for="endDate" class="form-label mt-3">Service period end</label><input id="endDate" class="form-control" type="date" th:field="*{endDate}" required>
+
+<input type="hidden" th:field="*{policyVersion}">
+<label for="basis" class="form-label mt-3">Verified computation basis</label><select id="basis" class="form-select" th:field="*{basis}"><option value="">Select…</option><option th:each="item : ${bases}" th:value="${item}" th:text="${item}"></option></select>
+
+<p class="small text-secondary">Complete only the quantities for the chosen basis. Full-month and Table III periods require complete month boundaries. Daily service covers a single month.</p>
+<label for="qualifyingMonths" class="form-label mt-3">Table I: qualifying full months</label><input id="qualifyingMonths" class="form-control" type="number" th:field="*{qualifyingMonths}" min="1" max="12" step="1">
+
+<label for="serviceDays" class="form-label mt-3">Table II: verified applicable service days</label><input id="serviceDays" class="form-control" type="number" th:field="*{serviceDays}" min="0" max="30" step="1">
+
+<label for="daysPresent" class="form-label mt-3">Table III: verified days present (30-day table basis)</label><input id="daysPresent" class="form-control" type="number" th:field="*{daysPresent}" min="0" max="30" step="0.5">
+
+<label for="lwopDays" class="form-label mt-3">Table III: verified LWOP days (present + LWOP must total 30)</label><input id="lwopDays" class="form-control" type="number" th:field="*{lwopDays}" min="0" max="30" step="0.5">
+
+<label for="sourceReference" class="form-label mt-3">Authoritative service record reference</label><input id="sourceReference" class="form-control" type="text" th:field="*{sourceReference}" maxlength="200">
+
+<label class="d-block mt-3"><input type="checkbox" th:field="*{verified}"> I verified the service facts against the referenced record.</label>
+<label class="d-block mt-3"><input type="checkbox" th:field="*{eligibilityConfirmed}"> I confirm ordinary VL/SL entitlement and the supplied qualifying-service basis.</label>
+<label class="d-block mt-3"><input type="checkbox" th:field="*{tableIIIConfirmed}"> For Table III, I confirm its applicability, including no remaining VL and the verified 30-day service/LWOP quantities.</label>
+<button class="btn btn-primary mt-3">Calculate accrual preview</button></form>
+<section class="mt-5" th:if="${result != null}"><h2 class="h4" th:text="${result.employeeLabel}"></h2>
+<div class="alert alert-warning" th:if="${!result.warnings.isEmpty()}"><p th:each="w : ${result.warnings}" th:text="${w}"></p></div>
+<table class="table"><thead><tr><th>Leave</th><th>Current balance</th><th>Calculated earning</th><th>Projected balance</th></tr></thead><tbody>
+<tr><th>VL</th><td th:text="${result.vacationBalance.currentBalance ?: 'Unknown'}"></td><td th:text="${result.calculation.vacationEarned ?: 'Incomplete'}"></td><td th:text="${result.projectedVacation ?: 'Unavailable'}"></td></tr>
+<tr><th>SL</th><td th:text="${result.sickBalance.currentBalance ?: 'Unknown'}"></td><td th:text="${result.calculation.sickEarned ?: 'Incomplete'}"></td><td th:text="${result.projectedSick ?: 'Unavailable'}"></td></tr></tbody></table>
+<p>Balances as of <span th:text="${result.vacationBalance.balanceAsOf}"></span>. Service reference: <span th:text="${result.calculation.serviceFacts.sourceReference}"></span>.</p>
+<p>Policy: <a th:href="${result.calculation.policy.sourceUrl}" th:text="${result.calculation.policy.policyId} + ' / ' + ${result.calculation.policy.rule}"></a>;
+version <span th:text="${result.calculation.policy.version}"></span>, effective <span th:text="${result.calculation.policy.effectiveFrom}"></span>.</p>
+<p>Scheduled hours for context: <span th:text="${result.scheduleFacts.totalScheduledWorkHours}"></span>. These hours were not treated as attendance or substituted for the verified service input.</p></section>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

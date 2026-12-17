@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Employee schedule assignments')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Employee schedule assignments</h1>
+<a class="btn btn-primary my-3" th:href="@{/schedule-assignments/new}">Assign schedule</a><p>Dates are inclusive. End-date an old assignment before adding its successor. Keep historical assignments active so they resolve within their dates.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Employee</th><th>Schedule</th><th>From</th><th>Through</th><th>Active</th><th>Action</th></tr></thead><tbody><tr th:each="a : ${assignments}"><td th:text="${a.employeeLabel}"></td><td th:text="${a.scheduleLabel}"></td><td th:text="${a.effectiveFrom}"></td><td th:text="${a.effectiveTo ?: 'Open-ended'}"></td><td th:text="${a.active}"></td><td><a th:href="@{/schedule-assignments/{id}/edit(id=${a.id})}">View / end-date</a></td></tr></tbody></table></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

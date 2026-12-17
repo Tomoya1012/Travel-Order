@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign HR certification')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1>Sign HR certification</h1><p th:text="${leaveApplication.reference}"></p>
+<section th:replace="~{fragments/form6-prospective :: facts(${finalReview})}"></section>
+<p>Certification finalizes this application. Sufficient balance pays the full certified charge; insufficient balance makes the entire charge unpaid with no deduction. If the calculation or balance changes, review and sign again.</p>
+<p>Certified charge: <strong th:text="${finalReview.deduction.calculation.chargeableUnits}"></strong>. Current balance: <span th:text="${finalReview.deduction.balance.currentBalance}"></span>. After deduction: <span th:text="${finalReview.deduction.projectedBalance}"></span>.</p>
+<dl th:if="${finalReview.allocation != null}"><dt>Days with pay (7.C)</dt><dd th:text="${finalReview.allocation.daysWithPay}"></dd><dt>Days without pay (7.C)</dt><dd th:text="${finalReview.allocation.daysWithoutPay}"></dd><dt>Leave-credit deduction</dt><dd th:text="${finalReview.allocation.deduction}"></dd></dl>
+<form id="signature-form" method="post" enctype="multipart/form-data" th:action="@{/hr-certification/leave/{id}/finalize(id=${leaveApplication.id})}">
+<input type="hidden" name="challenge" th:value="${challenge}"><label for="signature-canvas">Draw a fresh HR electronic signature</label>
+<canvas id="signature-canvas" width="600" height="200" class="applicant-signature" tabindex="0" aria-label="Signature drawing area"></canvas>
+<button id="clear-signature" class="btn btn-outline-secondary" type="button">Clear signature</button><input id="signature-file" type="file" name="signature" accept="image/png" hidden>
+<label for="currentPassword">Confirm current password</label><input id="currentPassword" class="form-control" name="currentPassword" type="password" autocomplete="current-password" maxlength="128" required>
+<p>This electronic signature is specific to this certification. It is not a PKI digital signature. The session expires in ten minutes.</p>
+<p id="signature-error" role="alert"></p><button class="btn btn-primary" type="submit">Sign certification and finalize</button></form>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer><script th:src="@{/js/applicant-signature.js}" defer></script></body></html>

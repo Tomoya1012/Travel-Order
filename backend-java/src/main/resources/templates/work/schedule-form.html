@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Work schedule')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Work schedule</h1>
+<p th:if="${assigned}">This schedule has assignments. Only activation status can change; create a successor for different working hours or policy.</p>
+<form method="post" th:action="@{${recordId == null ? '/work-schedules/new' : '/work-schedules/' + recordId + '/edit'}}" th:object="${form}"><div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div><input type="hidden" th:field="*{version}">
+<label for="code" class="form-label mt-3">Code</label><input id="code" class="form-control" type="text" th:field="*{code}" required maxlength="50">
+<label for="name" class="form-label mt-3">Name</label><input id="name" class="form-control" type="text" th:field="*{name}" required maxlength="150">
+
+<label for="description" class="form-label mt-3">Description (optional)</label><input id="description" class="form-control" type="text" th:field="*{description}" maxlength="1000">
+
+<label for="kind" class="form-label mt-3">Approved calculation regime</label><select id="kind" class="form-select" th:field="*{kind}"><option value="">Select…</option><option th:each="item : ${kinds}" th:value="${item}" th:text="${item}"></option></select>
+
+<p class="small text-secondary">Unconfirmed schedules can be recorded, but cannot yield a complete credit preview. The compressed regime represents four weekday workdays of ten working hours, subject to LGU approval.</p>
+<label for="approvalReference" class="form-label mt-3">LGU approval reference</label><input id="approvalReference" class="form-control" type="text" th:field="*{approvalReference}" maxlength="200">
+
+<label class="d-block mt-3"><input type="checkbox" th:field="*{active}"> Active for new assignments</label>
+<table class="table mt-4"><caption>Working minutes exclude breaks. Zero means not scheduled. Expected start/end times are optional.</caption><thead><tr><th>Weekday</th><th>Working minutes</th><th>Expected start</th><th>Expected end</th></tr></thead><tbody>
+<tr th:each="day, row : *{days}"><th scope="row"><span th:text="${T(java.time.DayOfWeek).of(day.dayOfWeek)}"></span><input type="hidden" th:field="*{days[__${row.index}__].dayOfWeek}"></th>
+<td><input class="form-control" type="number" min="0" max="1440" th:aria-label="'Working minutes for weekday ' + ${day.dayOfWeek}" th:field="*{days[__${row.index}__].workingMinutes}"></td>
+<td><input class="form-control" type="time" th:aria-label="'Start time for weekday ' + ${day.dayOfWeek}" th:field="*{days[__${row.index}__].startTime}"></td>
+<td><input class="form-control" type="time" th:aria-label="'End time for weekday ' + ${day.dayOfWeek}" th:field="*{days[__${row.index}__].endTime}"></td></tr></tbody></table>
+<button class="btn btn-primary">Save schedule</button> <a th:href="@{/work-schedules}">Cancel</a></form>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

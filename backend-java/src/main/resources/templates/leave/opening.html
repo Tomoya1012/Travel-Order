@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Initialize verified opening balance')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Initialize verified opening balance</h1>
+<p>Enter the balance verified against the HR source record. This creates an opening balance, not historical accrual. Example: 15.250 VL as of 2026-06-30.</p>
+<form method="post" th:action="@{/leave-credits/opening}" th:object="${form}"><div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div>
+<label for="employeeId" class="form-label mt-3">Employee</label><select id="employeeId" class="form-select" th:field="*{employeeId}"><option value="">Select…</option><option th:each="item : ${employees}" th:value="${item.id}" th:text="${item.label}"></option></select>
+
+<label for="leaveTypeId" class="form-label mt-3">Leave type</label><select id="leaveTypeId" class="form-select" th:field="*{leaveTypeId}"><option value="">Select…</option><option th:each="item : ${types}" th:value="${item.id}" th:text="${item.name}"></option></select>
+
+<label for="amount" class="form-label mt-3">Verified amount</label><input id="amount" class="form-control" type="number" th:field="*{amount}" required min="0" step="0.001">
+
+<label for="effectiveDate" class="form-label mt-3">As-of date</label><input id="effectiveDate" class="form-control" type="date" th:field="*{effectiveDate}" required>
+
+<label for="source" class="form-label mt-3">Source</label><input id="source" class="form-control" type="text" th:field="*{source}" required maxlength="50">
+
+<label for="reference" class="form-label mt-3">Unique source reference (sheet / employee / leave type)</label><input id="reference" class="form-control" type="text" th:field="*{reference}" required maxlength="150">
+
+<label for="remarks" class="form-label mt-3">Remarks (optional)</label><input id="remarks" class="form-control" type="text" th:field="*{remarks}" maxlength="1000">
+
+<label class="d-block mt-3"><input type="checkbox" th:field="*{verified}" required> I verified this balance against the source record.</label>
+<button class="btn btn-primary mt-3">Create verified opening</button> <a th:href="@{/leave-credits}">Cancel</a></form>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

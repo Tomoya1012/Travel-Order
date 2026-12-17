@@ -1,0 +1,4 @@
+# Explicit, one-time operator command. Never starts an HTTP listener.
+spring:
+  main:
+    web-application-type: none

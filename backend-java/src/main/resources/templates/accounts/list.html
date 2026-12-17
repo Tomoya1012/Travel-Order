@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accounts')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${administrator})}"></header>
+<main id="main" class="container py-5">
+  <p class="eyebrow">Access and recovery</p>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <h1 class="h2 mb-0">Accounts</h1><a th:if="${administrator}" class="btn btn-primary" th:href="@{/accounts/new}">Create account</a>
+  </div>
+  <p class="text-secondary">Verify the user's identity before resetting their password. Existing passwords cannot be viewed.</p>
+  <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+  <div class="card table-responsive mt-4"><table class="table align-middle mb-0">
+    <caption class="visually-hidden">User accounts and recovery actions</caption>
+    <thead><tr><th scope="col">Username</th><th scope="col">Employee</th><th scope="col">Roles</th><th scope="col">Access</th><th scope="col">Action</th></tr></thead>
+    <tbody><tr th:each="account : ${accounts}">
+      <td th:text="${account.username}"></td><td th:text="${account.employeeLabel ?: 'Not linked'}"></td>
+      <td th:text="${#strings.listJoin(account.roles, ', ')}"></td>
+      <td><span th:text="${!account.enabled ? 'Disabled' : (account.locked ? 'Locked' : 'Enabled')}"></span>
+        <span th:if="${account.passwordChangeRequired}" class="d-block small text-secondary">Password change required</span></td>
+      <td><a th:href="@{/accounts/{id}/reset(id=${account.id})}" th:aria-label="'Reset password for ' + ${account.username}">Reset password</a>
+        <a class="d-block" th:if="${administrator}" th:href="@{/accounts/{id}/edit(id=${account.id})}">Edit access</a></td>
+    </tr></tbody>
+  </table></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

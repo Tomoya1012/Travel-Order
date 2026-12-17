@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Finalized CSC Form No. 6')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1>Finalized CSC Form No. 6</h1>
+<p>This document uses the stored finalized application and signatures. Unrecorded historical fields are identified in its evidence appendix.</p>
+<form th:if="${document == null}" method="post" th:action="@{${base + '/form6'}}">
+<p>Generate one permanent copy. Later requests return the same document.</p><button class="btn btn-primary">Generate finalized Form 6</button></form>
+<section th:if="${document != null}">
+<p>Form No. 6, Revised 2020 · Document version 1 · Submission revision <span th:text="${document.revision}"></span></p>
+<p>Generated <time th:text="${document.generatedAt}"></time></p>
+<p><a class="btn btn-primary" th:href="@{${base + '/form6/pdf'}}" target="_blank" rel="noopener">View / print PDF</a>
+<a class="btn btn-outline-primary" th:href="@{${base + '/form6/download'}}">Download PDF</a></p>
+<p>Use the PDF viewer's Print command. Page size is 8.5 × 13 inches; print at actual size, including the evidence appendix.</p>
+<details><summary>Document integrity</summary><p th:text="${document.id}"></p><p>SHA-256</p><code class="text-break" th:text="${document.sha256}"></code></details>
+</section><p class="mt-3"><a th:href="@{${base}}">Back to application</a></p>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

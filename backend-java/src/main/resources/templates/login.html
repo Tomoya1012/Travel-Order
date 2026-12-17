@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body class="login-page">
+<main id="main" class="login-card card p-4 p-sm-5">
+  <div class="login-brand"><img th:src="@{${branding.logoPath}}" alt="LGU logo"><p class="eyebrow" th:text="${branding.lguName}"></p><h1 th:text="${branding.systemName}"></h1><p class="text-secondary">Leave applications, reviews and records in one place.</p></div>
+  <h2 class="h4">Sign in</h2>
+  <p class="text-secondary mb-4">Use the account provided by your system administrator.</p>
+  <div th:if="${param.error}" class="alert alert-danger" role="alert">Unable to sign in. Check your credentials or contact your system administrator.</div>
+  <div th:if="${param.logout}" class="alert alert-success" role="status">You have signed out.</div>
+  <div th:if="${param.passwordChanged}" class="alert alert-success" role="status">Your password was changed. Sign in with your new password.</div>
+  <div th:if="${param.passwordReset}" class="alert alert-success" role="status">Your password was reset. Sign in with the temporary password, then choose a new one.</div>
+  <form th:action="@{/login}" method="post">
+    <div class="mb-3">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control" id="username" name="username" autocomplete="username" maxlength="100" required autofocus>
+      <div class="form-text">Usernames are case-sensitive.</div>
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="password">Password</label>
+      <div class="password-control"><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="btn btn-outline-primary" data-password-toggle aria-controls="password" aria-pressed="false">Show</button></div>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Sign in</button>
+  </form>
+  <p class="text-secondary small mt-4 mb-0">Forgot your password or locked out? Contact HR or System Admin to verify your identity and reset your password. They cannot view your existing password.</p>
+</main>
+</body>
+</html>

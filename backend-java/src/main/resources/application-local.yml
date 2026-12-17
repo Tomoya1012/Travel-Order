@@ -1,0 +1,7 @@
+# Only for local HTTP development. The default configuration requires secure cookies.
+server:
+  address: 127.0.0.1
+  servlet:
+    session:
+      cookie:
+        secure: false

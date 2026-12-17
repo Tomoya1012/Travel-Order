@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Request unavailable')}"></head>
+<body>
+<main id="main" class="container py-5">
+  <p class="eyebrow">LGU Leave Management</p>
+  <h1 class="h2" th:text="${status == 403} ? 'Access denied' : 'Request unavailable'"></h1>
+  <p th:text="${status == 403} ? 'Your account is not permitted to perform this action.' : 'This request could not be completed. Return to your workspace and try again.'"></p>
+  <a class="btn btn-primary" th:href="@{/}">Return to workspace</a>
+</main>
+</body>
+</html>

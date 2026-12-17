@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('HR leave intake readiness')}"></head><body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4"><h1 class="h2">HR leave intake readiness</h1><p>Verify ordinary VL/SL eligibility, ordinary holiday treatment and official calendar coverage for an employee and period. This does not certify an application or authorize a deduction. Calendar changes invalidate matching readiness records.</p>
+<form th:action="@{/leave-intake-readiness}" method="post">
+<label for="employeeId">Employee</label><select id="employeeId" name="employeeId" class="form-select" required><option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.label}"></option></select>
+<label for="start">Coverage from</label><input id="start" name="start" type="date" class="form-control" required>
+<label for="end">Coverage through</label><input id="end" name="end" type="date" class="form-control" required>
+<label for="reference">Verification source/reference</label><input id="reference" name="reference" maxlength="200" class="form-control" required>
+<label class="my-3"><input type="checkbox" name="confirmed" value="true" required> I verified ordinary VL/SL eligibility, applicable ordinary holiday treatment and calendar coverage, including surrounding compressed-workweek dates.</label>
+<button class="btn btn-primary">Record HR verification</button></form>
+<table class="table mt-4"><thead><tr><th>Employee</th><th>Period</th><th>Source</th><th>Status</th><th>Action</th></tr></thead><tbody>
+<tr th:each="r : ${records}"><td th:text="${r.employee_no}"></td><td th:text="${r.valid_from + ' through ' + r.valid_to}"></td><td th:text="${r.source_reference}"></td><td th:text="${r.active ? 'Active' : 'Revoked'}"></td><td><form th:if="${r.active}" th:action="@{/leave-intake-readiness/{id}/revoke(id=${r.id})}" method="post"><button class="btn btn-outline-danger btn-sm">Revoke</button></form></td></tr></tbody></table></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

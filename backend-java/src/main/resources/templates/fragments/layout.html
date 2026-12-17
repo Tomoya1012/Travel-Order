@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | ' + ${branding.systemName}">HRMIS</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app-shell.js}" defer></script>
+</head>
+<body>
+<header th:fragment="header(administrator)" class="app-header">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="container brand-row">
+    <a class="brand" th:href="@{/}"><img th:src="@{${branding.logoPath}}" alt="LGU logo" width="48" height="48"><span><strong th:text="${branding.systemName}">HRMIS</strong><small th:text="${branding.lguName}">Local Government Unit</small></span></a>
+    <form th:action="@{/logout}" method="post"><button class="btn btn-outline-primary btn-sm" type="submit">Sign out</button></form>
+  </div>
+  <details class="app-navigation container" open>
+    <summary>Menu <span aria-hidden="true">☰</span></summary>
+    <nav aria-label="Main navigation">
+      <a th:href="@{/}">Dashboard</a>
+      <a th:if="${@accountAccess.canUseEmployeeLeave()}" th:href="@{/my/leave/new}">Apply for leave</a>
+      <a th:if="${@accountAccess.canUseEmployeeLeave()}" th:href="@{/my/leave}">My applications</a>
+      <a th:if="${@accountAccess.canUseEmployeeLeave()}" th:href="@{/my/leave#balances}">Leave balances</a>
+      <a th:if="${@accountAccess.canUseDepartmentHeadLeave()}" th:href="@{/department-head/leave}">Department review queue</a>
+      <a th:if="${@accountAccess.canUseApprovingAuthorityLeave()}" th:href="@{/approving-authority/leave}">Approval queue</a>
+      <a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/hr-certification/leave}">Certification / finalization</a>
+      <a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/hr-certification/leave#supporting-documents}">Supporting documents</a><a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/leave-operations/intake}">Office / Head readiness</a><a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/hr-form6-configuration}">Leave requirements</a>
+      <a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/leave-credits}">Leave credits</a>
+      <a th:if="${@employeeAccess.canMaintainCurrentUser()}" th:href="@{/employees}">Employees</a>
+      <a th:if="${@accountAccess.canRecoverCurrentUser()}" th:href="@{/accounts}">Accounts</a>
+      <a th:if="${@accountAccess.canRecoverCurrentUser()}" th:href="@{/work-schedules}">Schedules</a>
+      <a th:if="${@accountAccess.canRecoverCurrentUser()}" th:href="@{/schedule-assignments}">Schedule assignments</a>
+      <a th:if="${@accountAccess.canRecoverCurrentUser()}" th:href="@{/official-calendar}">Calendar</a>
+      <a th:if="${@accountAccess.canRecoverCurrentUser()}" th:href="@{/leave-operations/issues}">Configuration problems</a>
+      <a th:if="${@accountAccess.canRecoverCurrentUser()}" th:href="@{/leave-operations/intake}">Leave intake configuration</a>
+      <a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/leave-intake-readiness}">Intake readiness</a>
+      <a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/leave-calculations/deduction}">Leave preview</a>
+      <a th:if="${@accountAccess.canMaintainCredits()}" th:href="@{/leave-calculations/accrual}">Accrual preview</a>
+      <a th:if="${@accountAccess.isAdministrator()}" th:href="@{/admin/departments}">Departments</a>
+      <a th:if="${@accountAccess.isAdministrator()}" th:href="@{/admin/positions}">Positions</a>
+      <a th:if="${@accountAccess.isAdministrator()}" th:href="@{/admin/signing-authorities}">Office / Head configuration</a>
+      <a th:if="${@accountAccess.isAdministrator()}" th:href="@{/admin/leave-types}">Leave types</a>
+      <a th:href="@{/account/password}">Change password</a>
+    </nav>
+  </details>
+</header>
+<footer th:fragment="footer" class="container app-footer"><span th:text="${branding.lguName}"></span><span th:text="${branding.systemName}"></span></footer>
+</body></html>

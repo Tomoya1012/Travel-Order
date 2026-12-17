@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Preserved submission')}"></head><body><header th:replace="~{fragments/layout :: header(${administrator})}"></header>
+<main id="main" class="container py-4"><h1 class="h2">Preserved submission</h1><p th:text="${leaveApplication.reference+' / submission '+(revision+1)}"></p>
+<p>These are immutable facts from this submission, including its original calculation.</p>
+<dl><dt>Employee</dt><dd th:text="${facts.first_name_snapshot+' '+(facts.middle_name_snapshot ?: '')+' '+facts.last_name_snapshot+' '+(facts.suffix_snapshot ?: '')}"></dd>
+<dt>Office / position</dt><dd th:text="${facts.department_snapshot+' / '+facts.position_snapshot}"></dd>
+<dt>Salary at submission</dt><dd th:text="${facts.salary_snapshot}"></dd><dt>Leave type</dt><dd th:text="${facts.leave_name_snapshot}"></dd>
+<dt>Dates / filing date</dt><dd th:text="${facts.start_date+' to '+facts.end_date+' / '+facts.filing_date}"></dd>
+<dt>Leave details</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(facts.detail_kind,'_',' ')))}"></dd>
+<dt>Location</dt><dd th:text="${facts.location ?: 'Not applicable'}"></dd><dt>Illness</dt><dd th:text="${facts.illness ?: 'Not applicable'}"></dd>
+<dt>Commutation</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(facts.commutation,'_',' ')))}"></dd>
+<dt>Partial date / fraction</dt><dd th:text="${(facts.partial_date ?: 'None')+' / '+(facts.partial_fraction ?: '')}"></dd>
+<dt>Remarks</dt><dd th:text="${facts.remarks ?: 'None'}"></dd><dt>Working days</dt><dd th:text="${facts.working_days}"></dd>
+<dt>Estimated credit charge</dt><dd th:text="${facts.estimated_charge}"></dd><dt>Signed at</dt><dd th:text="${facts.submitted_at}"></dd></dl>
+<ul><li th:each="warning : ${facts.calculation_snapshot.warnings}" th:text="${warning}"></li></ul>
+<table class="table"><thead><tr><th>Date</th><th>Requested minutes</th><th>Estimated charge</th></tr></thead><tbody>
+<tr th:each="day : ${facts.calculation_snapshot.deduction.calculation.perDateBreakdown}"><td th:text="${day.date}"></td><td th:text="${day.requestedMinutes ?: 'Not applicable'}"></td><td th:text="${day.chargeableUnits ?: 'Not applicable'}"></td></tr></tbody></table>
+<img width="600" height="200" class="applicant-signature" alt="Electronic signature for this preserved submission" th:src="@{/my/leave/{id}/revisions/{revision}/signature(id=${leaveApplication.id},revision=${revision})}">
+<p><a th:href="@{/my/leave/{id}(id=${leaveApplication.id})}">Back to application and full history</a></p></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

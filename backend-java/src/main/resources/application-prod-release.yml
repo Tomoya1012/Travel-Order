@@ -1,0 +1,32 @@
+debug: false
+trace: false
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DB_URL}
+    username: ${MIGRATION_DB_USERNAME}
+    password: ${MIGRATION_DB_PASSWORD}
+    hikari:
+      schema: ${HRMIS_DB_SCHEMA}
+      data-source-properties:
+        logServerErrorDetail: false
+  jpa:
+    show-sql: false
+    properties:
+      hibernate.default_schema: ${HRMIS_DB_SCHEMA}
+  flyway:
+    enabled: true
+    url: ${DB_URL}
+    user: ${MIGRATION_DB_USERNAME}
+    password: ${MIGRATION_DB_PASSWORD}
+    schemas: ${HRMIS_DB_SCHEMA}
+    default-schema: ${HRMIS_DB_SCHEMA}
+    create-schemas: false
+    clean-disabled: true
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    org.hibernate: WARN
+    org.apache.pdfbox: "OFF"

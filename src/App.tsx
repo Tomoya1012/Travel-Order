@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { isSupabaseConfigured } from './lib/supabase';
 import { travelOrderService } from './services/travelOrderService';
 import type { AdminUser, AppSettings } from './types/travelOrder';
@@ -8,8 +8,9 @@ import { CsmSurvey } from './components/CsmSurvey';
 import { SetupGuide } from './components/SetupGuide';
 import { TrackingPage } from './components/TrackingPage';
 import { UserPortal } from './components/UserPortal';
+const LeaveDashboard = lazy(() => import('./components/leave/LeaveDashboard').then((module) => ({ default: module.LeaveDashboard })));
 
-type View = 'home' | 'track' | 'admin' | 'csm';
+type View = 'home' | 'track' | 'admin' | 'csm' | 'leave';
 
 const DEFAULT_SETTINGS: AppSettings = {
   id: 1,
@@ -25,6 +26,9 @@ function parseRoute(): { view: View; token: string } {
   const path = window.location.pathname;
   if (path.toLowerCase().startsWith('/csm')) {
     return { view: 'csm', token: '' };
+  }
+  if (path.toLowerCase().startsWith('/leave')) {
+    return { view: 'leave', token: '' };
   }
   if (path.startsWith('/admin')) {
     return { view: 'admin', token: '' };
@@ -45,6 +49,7 @@ export default function App() {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(isSupabaseConfigured);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const supabaseBootstrapStarted = useRef(false);
 
   useEffect(() => {
     const onPopState = () => {
@@ -57,7 +62,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || view === 'leave' || supabaseBootstrapStarted.current) return;
+    supabaseBootstrapStarted.current = true;
 
     const bootstrap = async () => {
       try {
@@ -80,7 +86,7 @@ export default function App() {
     };
 
     void bootstrap();
-  }, []);
+  }, [view]);
 
   const navigate = (nextView: View, token = '') => {
     setView(nextView);
@@ -88,6 +94,8 @@ export default function App() {
     const url =
       nextView === 'csm'
         ? '/CSM'
+        : nextView === 'leave'
+          ? '/leave'
         : nextView === 'admin'
           ? '/admin'
           : nextView === 'track'
@@ -148,12 +156,23 @@ export default function App() {
             >
               HR / Admin Portal
             </button>
+            <button
+              type="button"
+              className={`nav-link ${view === 'leave' ? 'active' : ''}`}
+              onClick={() => navigate('leave')}
+            >
+              Leave Management
+            </button>
           </nav>
         </div>
       </header>
 
       <main className="main-container">
-        {view === 'csm' ? (
+        {view === 'leave' ? (
+          <Suspense fallback={<div className="card">Loading Leave Management…</div>}>
+            <LeaveDashboard />
+          </Suspense>
+        ) : view === 'csm' ? (
           <CsmSurvey />
         ) : !isSupabaseConfigured ? (
           <SetupGuide />

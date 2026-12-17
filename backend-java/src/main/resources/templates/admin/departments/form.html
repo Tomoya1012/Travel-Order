@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Edit department' : 'Add department')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true)}"></header>
+<main id="main" class="container py-5">
+  <a th:href="@{/admin/departments}">Back to departments</a>
+  <h1 class="h2 mt-4 mb-4" th:text="${editing} ? 'Edit department' : 'Add department'"></h1>
+  <form class="card p-4 form-card" th:object="${departmentForm}" th:action="${editing} ? @{/admin/departments/{id}/edit(id=${recordId})} : @{/admin/departments/new}" method="post">
+    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert">
+      <p class="mb-1">The department could not be saved.</p>
+      <ul class="mb-0"><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+    </div>
+    <input th:if="${editing}" type="hidden" th:field="*{version}">
+    <div class="mb-3"><label class="form-label" for="code">Department code</label>
+      <input class="form-control" th:errorclass="is-invalid" th:field="*{code}" maxlength="50" required aria-describedby="code-help">
+      <div id="code-help" class="form-text">Use a unique code. Codes are case-sensitive.</div>
+    </div>
+    <div class="mb-3"><label class="form-label" for="name">Department name</label>
+      <input class="form-control" th:errorclass="is-invalid" th:field="*{name}" maxlength="200" required>
+    </div>
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" th:field="*{active}" aria-describedby="active-help"><label class="form-check-label" for="active1">Active</label></div>
+    <p id="active-help" class="form-text mb-4">Clear this to deactivate the department. Existing employee and authority records are preserved.</p>
+    <div class="d-flex gap-3 flex-wrap"><button class="btn btn-primary" type="submit">Save department</button><a class="btn btn-outline-secondary" th:href="@{/admin/departments}">Cancel</a>
+      <a th:if="${editing}" class="btn btn-link" th:href="@{/admin/departments/{id}/edit(id=${recordId})}">Reload saved version</a>
+    </div>
+  </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

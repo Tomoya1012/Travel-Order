@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Approving Authority review')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1 class="h2">Approving Authority review</h1><p class="alert alert-success" th:if="${param.completed}">Your signed action has been recorded.</p>
+<p><strong th:text="${leaveApplication.reference}"></strong> · <span th:text="${leaveApplication.status.label}"></span></p>
+<section class="card p-3 my-3"><h2 class="h4">Submitted facts</h2>
+<p th:text="${facts.first_name_snapshot+' '+(facts.middle_name_snapshot ?: '')+' '+facts.last_name_snapshot+' '+(facts.suffix_snapshot ?: '')}"></p>
+<p th:text="${facts.department_snapshot+' / '+facts.position_snapshot}"></p><p th:text="${facts.leave_name_snapshot+' — '+facts.start_date+' to '+facts.end_date}"></p>
+<dl><dt>Filing date</dt><dd th:text="${facts.filing_date}"></dd>
+<dt>Leave details</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(facts.detail_kind,'_',' ')))}"></dd>
+<dt>Location</dt><dd th:text="${facts.location ?: 'Not applicable'}"></dd><dt>Illness</dt><dd th:text="${facts.illness ?: 'Not applicable'}"></dd>
+<dt>Commutation</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(facts.commutation,'_',' ')))}"></dd>
+<dt>Partial date / fraction</dt><dd th:text="${(facts.partial_date ?: 'None')+' / '+(facts.partial_fraction ?: '')}"></dd>
+<dt>Applicant remarks</dt><dd th:text="${facts.remarks ?: 'None'}"></dd></dl></section>
+<section class="card p-3 my-3"><h2 class="h4">Supporting document status</h2>
+<p th:if="${documentStatuses.isEmpty()}">No supporting documents attached to this submission.</p>
+<table class="table" th:unless="${documentStatuses.isEmpty()}"><thead><tr><th>Category</th><th>Review status</th></tr></thead><tbody><tr th:each="document : ${documentStatuses}"><td th:text="${#strings.replace(document.category,'_',' ')}"></td><td th:text="${document.review_status}"></td></tr></tbody></table></section>
+<section class="card p-3 my-3"><h2 class="h4">Calculation at submission</h2>
+<p>This stored estimate has not been recalculated. No credits have been deducted or reserved.</p>
+<dl><dt>Working days applied for</dt><dd th:text="${facts.working_days}"></dd><dt>Estimated credit charge</dt><dd th:text="${facts.estimated_charge}"></dd></dl>
+<ul><li th:each="warning : ${preview.warnings}" th:text="${warning}"></li></ul>
+<table class="table"><thead><tr><th>Date</th><th>Requested minutes</th><th>Estimated charge</th></tr></thead><tbody>
+<tr th:each="day : ${preview.deduction.calculation.perDateBreakdown}"><td th:text="${day.date}"></td><td th:text="${day.requestedMinutes ?: 'Not applicable'}"></td><td th:text="${day.chargeableUnits ?: 'Not applicable'}"></td></tr></tbody></table></section>
+<section><h2 class="h4">Applicant electronic signature</h2><p th:text="${facts.submitted_at}"></p>
+<img width="600" height="200" class="applicant-signature" alt="Applicant signature for this submission" th:src="@{/approving-authority/leave/{id}/signature(id=${leaveApplication.id})}"></section>
+<p th:if="${recommendation == null}">Applicant is the configured Department Head; routed directly to Mayor.</p><section th:if="${recommendation != null}" class="card p-3 my-3"><h2 class="h4">Department Head recommendation</h2>
+<p th:text="${recommendation.action == 'FOR_APPROVAL' ? 'For approval' : 'For disapproval'}"></p><p th:text="${recommendation.remarks}"></p><time th:text="${recommendation.signed_at}"></time>
+<img width="600" height="200" class="applicant-signature" alt="Department Head electronic signature" th:src="@{/approving-authority/leave/{id}/head-signature(id=${leaveApplication.id})}"></section>
+<section class="my-3"><h2 class="h4">Workflow history</h2><ol><li th:each="event : ${events}"><span th:text="${event.label}"></span> · <time th:text="${event.occurred_at}"></time><p th:if="${event.remarks != null}" th:text="${event.remarks}"></p></li></ol></section>
+<section th:replace="~{fragments/authority-decision :: decision}"></section>
+<section th:if="${leaveApplication.status.name() == 'PENDING_APPROVING_AUTHORITY'}" class="card p-3 my-3">
+<h2 class="h4">Final decision</h2><p>Approval routes to HR certification; disapproval ends this application.</p>
+<p>Section 7.C is derived at HR certification: all certified chargeable days with pay if the balance is sufficient; otherwise all without pay, with no deduction.</p>
+<form th:action="@{/approving-authority/leave/{id}/sign(id=${leaveApplication.id})}" th:object="${form}" method="post">
+<div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">Check your decision and remarks.</div><input type="hidden" th:field="*{version}">
+<label for="decision" class="form-label">Action</label><select class="form-select" th:field="*{decision}" required><option value="">Select an action</option><option th:each="d : ${decisions}" th:value="${d}" th:text="${d.label}"></option></select>
+
+<label for="remarks" class="form-label mt-3">Remarks</label><textarea class="form-control" th:field="*{remarks}" maxlength="1000" rows="4" aria-describedby="remarks-help"></textarea>
+<p id="remarks-help">Required reason for disapproval (section 7.D); optional approval remarks. Maximum 1,000 characters.</p><button class="btn btn-primary">Review action and sign</button></form></section>
+<a th:href="@{/approving-authority/leave}">Back to inbox</a></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

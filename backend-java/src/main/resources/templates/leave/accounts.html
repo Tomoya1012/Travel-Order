@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Leave credit accounts')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Leave credit accounts</h1>
+<a class="btn btn-primary my-3" th:href="@{/leave-credits/opening}">Initialize verified opening</a>
+<p>Balances include ledger entries effective through today.</p><div class="table-responsive"><table class="table"><thead><tr><th>Employee</th><th>Leave type</th><th>Opening date</th><th>Balance</th><th>Action</th></tr></thead><tbody><tr th:each="a : ${accounts}"><td th:text="${a.employeeLabel}"></td><td th:text="${a.leaveType}"></td><td th:text="${a.openingAsOf}"></td><td th:text="${a.balance}"></td><td><a th:href="@{/leave-credits/{id}(id=${a.id})}">Ledger / adjust</a></td></tr></tbody></table></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

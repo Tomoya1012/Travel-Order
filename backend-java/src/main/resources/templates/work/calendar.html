@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Official holiday and non-working calendar')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Official holiday and non-working calendar</h1>
+<a class="btn btn-primary my-3" th:href="@{/official-calendar/new}">Add calendar entry</a><p>National and LGU entries both apply to this LGU. Only active entries affect previews. This calendar contains verified full-day non-working declarations.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Name</th><th>Category / scope</th><th>Source reference</th><th>Active</th><th>Action</th></tr></thead><tbody><tr th:each="d : ${calendar}"><td th:text="${d.date}"></td><td th:text="${d.name}"></td><td><span th:text="${d.type}"></span> / <span th:text="${d.scope}"></span></td><td th:text="${d.sourceReference}"></td><td th:text="${d.active}"></td><td><a th:href="@{/official-calendar/{id}/edit(id=${d.id})}">Edit / deactivate</a></td></tr></tbody></table></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

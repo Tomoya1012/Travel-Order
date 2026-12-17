@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Leave types')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Leave types</h1>
+<a class="btn btn-primary my-3" th:href="@{/admin/leave-types/new}">Add leave type</a>
+<p>Only active credit-based VL and SL have employee workflows. Other codes are reference data and remain hidden from employee selection until their policy and workflow are implemented. Review <a th:href="@{/leave-operations/intake}">intake configuration</a> for employee-specific prerequisites.</p>
+<table class="table"><thead><tr><th>Code</th><th>Name</th><th>Credit based</th><th>Active</th><th>Action</th></tr></thead><tbody><tr th:each="t : ${types}"><td th:text="${t.code}"></td><td th:text="${t.name}"></td><td th:text="${t.creditBased}"></td><td th:text="${t.active}"></td><td><a th:href="@{/admin/leave-types/{id}/edit(id=${t.id})}">Edit</a></td></tr></tbody></table>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

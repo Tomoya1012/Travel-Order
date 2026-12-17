@@ -1,0 +1,27 @@
+[Unit]
+Description=LGU HRMIS application
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=hrmis
+Group=hrmis
+WorkingDirectory=/opt/hrmis
+Environment=DEBUG=false
+Environment=TRACE=false
+ExecStart=/usr/bin/java -jar /opt/hrmis/app/hrmis.jar --spring.profiles.active=prod --spring.config.additional-location=file:/etc/hrmis/runtime.properties
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/hrmis
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

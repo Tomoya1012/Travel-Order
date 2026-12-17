@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Department Head review')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1 class="h2">Department Head review</h1><p class="alert alert-success" th:if="${param.completed}">Your signed action has been recorded.</p>
+<p><strong th:text="${leaveApplication.reference}"></strong> · <span th:text="${leaveApplication.status.label}"></span></p>
+<section class="card p-3 my-3"><h2 class="h4">Submitted facts</h2>
+<p th:text="${facts.first_name_snapshot+' '+(facts.middle_name_snapshot ?: '')+' '+facts.last_name_snapshot+' '+(facts.suffix_snapshot ?: '')}"></p>
+<p th:text="${facts.department_snapshot+' / '+facts.position_snapshot}"></p><p th:text="${facts.leave_name_snapshot+' — '+facts.start_date+' to '+facts.end_date}"></p>
+<dl><dt>Filing date</dt><dd th:text="${facts.filing_date}"></dd>
+<dt>Leave details</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(facts.detail_kind,'_',' ')))}"></dd>
+<dt>Location</dt><dd th:text="${facts.location ?: 'Not applicable'}"></dd><dt>Illness</dt><dd th:text="${facts.illness ?: 'Not applicable'}"></dd>
+<dt>Commutation</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(facts.commutation,'_',' ')))}"></dd>
+<dt>Partial date / fraction</dt><dd th:text="${(facts.partial_date ?: 'None')+' / '+(facts.partial_fraction ?: '')}"></dd>
+<dt>Applicant remarks</dt><dd th:text="${facts.remarks ?: 'None'}"></dd></dl></section>
+<section class="card p-3 my-3"><h2 class="h4">Calculation at submission</h2>
+<p>This stored estimate has not been recalculated. No credits have been deducted or reserved.</p>
+<dl><dt>Working days applied for</dt><dd th:text="${facts.working_days}"></dd><dt>Estimated credit charge</dt><dd th:text="${facts.estimated_charge}"></dd></dl>
+<ul><li th:each="warning : ${preview.warnings}" th:text="${warning}"></li></ul>
+<table class="table"><thead><tr><th>Date</th><th>Requested minutes</th><th>Estimated charge</th></tr></thead><tbody>
+<tr th:each="day : ${preview.deduction.calculation.perDateBreakdown}"><td th:text="${day.date}"></td><td th:text="${day.requestedMinutes ?: 'Not applicable'}"></td><td th:text="${day.chargeableUnits ?: 'Not applicable'}"></td></tr></tbody></table></section>
+<section><h2 class="h4">Applicant electronic signature</h2><p th:text="${facts.submitted_at}"></p>
+<img width="600" height="200" class="applicant-signature" alt="Applicant signature for this submission" th:src="@{/department-head/leave/{id}/signature(id=${leaveApplication.id})}"></section>
+<section class="my-3"><h2 class="h4">Workflow history</h2><ol><li th:each="event : ${events}"><span th:text="${event.label}"></span> · <time th:text="${event.occurred_at}"></time><p th:if="${event.remarks != null}" th:text="${event.remarks}"></p></li></ol></section>
+<section th:if="${leaveApplication.status.name() == 'PENDING_DEPARTMENT_HEAD'}" class="card p-3 my-3">
+<h2 class="h4">Recommendation</h2><p>Form 6 section 7.B. Both recommendations proceed to the approving authority for decision.</p>
+<form th:action="@{/department-head/leave/{id}/sign(id=${leaveApplication.id})}" th:object="${form}" method="post">
+<div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">Check your recommendation and remarks.</div><input type="hidden" th:field="*{version}">
+<label for="decision" class="form-label">Action</label><select class="form-select" th:field="*{decision}" required><option value="">Select an action</option><option th:each="d : ${decisions}" th:value="${d}" th:text="${d.label}"></option></select>
+<label for="remarks" class="form-label mt-3">Remarks</label><textarea class="form-control" th:field="*{remarks}" maxlength="1000" rows="4" aria-describedby="remarks-help"></textarea>
+<p id="remarks-help">Required for return or recommendation for disapproval. Maximum 1,000 characters.</p><button class="btn btn-primary">Review action and sign</button></form></section>
+<a th:href="@{/department-head/leave}">Back to inbox</a></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('HR certification inbox')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1>HR certification inbox</h1><p>Approved applications routed to you for final validation and credit deduction.</p>
+<p th:if="${applications.isEmpty()}">No applications currently require your certification.</p>
+<table id="supporting-documents" class="table" th:unless="${applications.isEmpty()}"><thead><tr><th>Application</th><th>Employee</th><th>Leave</th><th>Dates</th><th>Supporting documents</th></tr></thead>
+<tbody><tr th:each="a : ${applications}"><td><a th:href="@{/hr-certification/leave/{id}(id=${a.id})}" th:text="${a.reference}"></a></td>
+<td th:text="${a.first_name_snapshot+' '+a.last_name_snapshot}"></td><td th:text="${a.leave_name_snapshot}"></td><td th:text="${a.start_date+' to '+a.end_date}"></td><td><a th:href="@{/hr-certification/leave/{id}/documents(id=${a.id})}">Review documents</a></td></tr></tbody></table>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

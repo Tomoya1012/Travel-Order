@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Official calendar entry')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Official calendar entry</h1>
+<p>Record a verified full-day holiday/non-working declaration. Partial-day work suspensions require additional facts and are not represented by this form.</p>
+<form method="post" th:action="@{${recordId == null ? '/official-calendar/new' : '/official-calendar/' + recordId + '/edit'}}" th:object="${form}"><div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div><input type="hidden" th:field="*{version}">
+<label for="date" class="form-label mt-3">Date</label><input id="date" class="form-control" type="date" th:field="*{date}" required>
+<label for="name" class="form-label mt-3">Name</label><input id="name" class="form-control" type="text" th:field="*{name}" required maxlength="200">
+
+<label for="type" class="form-label mt-3">Category</label><select id="type" class="form-select" th:field="*{type}"><option value="">Select…</option><option th:each="item : ${types}" th:value="${item}" th:text="${item}"></option></select>
+<label for="scope" class="form-label mt-3">Scope</label><select id="scope" class="form-select" th:field="*{scope}"><option value="">Select…</option><option th:each="item : ${scopes}" th:value="${item}" th:text="${item}"></option></select>
+
+<label for="announcedOn" class="form-label mt-3">Date officially announced (if known)</label><input id="announcedOn" class="form-control" type="date" th:field="*{announcedOn}" >
+
+<p class="small text-secondary">Announcement timing can affect compressed-workweek adjustments. Leave unknown dates blank; affected previews will request HR review.</p>
+<label for="sourceReference" class="form-label mt-3">Official declaration / proclamation reference</label><input id="sourceReference" class="form-control" type="text" th:field="*{sourceReference}" required maxlength="200">
+
+<label for="remarks" class="form-label mt-3">Remarks (optional)</label><input id="remarks" class="form-control" type="text" th:field="*{remarks}" maxlength="1000">
+<label class="d-block mt-3"><input type="checkbox" th:field="*{active}"> Active (uncheck to cancel while preserving history)</label>
+<button class="btn btn-primary mt-3">Save calendar entry</button> <a th:href="@{/official-calendar}">Cancel</a></form>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

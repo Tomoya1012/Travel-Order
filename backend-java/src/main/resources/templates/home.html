@@ -1,0 +1,8 @@
+﻿<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head><body>
+<header th:replace="~{fragments/layout :: header(${administrator})}"></header>
+<main id="main" class="container py-4">
+  <section class="dashboard-heading"><div><p class="eyebrow" th:text="${branding.lguName}"></p><h1>Welcome, <span th:text="${username}">user</span></h1><p class="text-secondary">Your leave services and items awaiting attention.</p></div><a class="btn btn-primary" th:if="${@accountAccess.canUseEmployeeLeave()}" th:href="@{/my/leave/new}">Apply for leave</a></section>
+  <div class="dashboard-grid"><a class="dashboard-card" th:each="card : ${cards}" th:href="@{${card.href}}"><h2 th:text="${card.title}"></h2><strong th:text="${card.value}"></strong><p th:text="${card.description}"></p><span class="card-action">Open <span aria-hidden="true">→</span></span></a></div>
+  <p th:if="${cards.isEmpty()}" class="alert alert-info">Use the navigation to open your available services.</p>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

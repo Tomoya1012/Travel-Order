@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Department Head inbox')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1 class="h2">Department Head inbox</h1><p>Submitted applications routed to you for recommendation.</p>
+<p class="alert alert-info" th:if="${applications.isEmpty()}">No applications currently require your action.</p>
+<div class="table-responsive" th:unless="${applications.isEmpty()}"><table class="table table-striped">
+<thead><tr><th>Reference / employee</th><th>Office / position</th><th>Leave / dates</th><th>Working days</th><th>Estimated charge</th><th>Submitted / status</th></tr></thead>
+<tbody><tr th:each="a : ${applications}">
+<td><a th:href="@{/department-head/leave/{id}(id=${a.id})}" th:text="${a.reference}"></a><br><span th:text="${a.first_name_snapshot+' '+a.last_name_snapshot}"></span></td>
+<td><span th:text="${a.department_snapshot}"></span><br><span th:text="${a.position_snapshot}"></span></td>
+<td><span th:text="${a.leave_name_snapshot}"></span><br><span th:text="${a.start_date+' to '+a.end_date}"></span></td>
+<td th:text="${a.working_days}"></td><td th:text="${a.estimated_charge}"></td>
+<td><time th:text="${a.submitted_at}"></time><br>Pending Department Head</td>
+</tr></tbody></table></div></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

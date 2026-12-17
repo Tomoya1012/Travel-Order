@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Leave credit ledger')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Leave credit ledger</h1>
+<h2 class="h4" th:text="${account.employeeLabel}"></h2><p th:text="${account.leaveType}"></p>
+<p>Current balance: <strong th:text="${account.balance}"></strong></p>
+<p>Verified opening: <span th:text="${account.openingBalance}"></span> as of <span th:text="${account.openingAsOf}"></span>.
+Verified by <span th:text="${account.verifierLabel}"></span> at <span th:text="${account.verifiedAt}"></span>.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Date / type</th><th>Amount</th><th>Source / reference</th><th>Created by / at</th><th>Remarks / correction</th></tr></thead><tbody><tr th:each="t : ${transactions}">
+<td><span th:text="${t.effectiveDate}"></span><br><span th:text="${t.type}"></span></td><td th:text="${t.amount}"></td>
+<td><span th:text="${t.source}"></span><br><span th:text="${t.reference}"></span></td>
+<td><span th:text="${t.creatorLabel}"></span><br><span th:text="${t.createdAt}"></span></td>
+<td><span th:text="${t.remarks}"></span><br><span th:if="${t.correctionReference != null}" th:text="'Corrects: ' + ${t.correctionReference}"></span></td></tr></tbody></table></div>
+<h2 class="h4 mt-4">Post adjustment</h2><p>Entries cannot be edited. To correct an entry, add an opposite adjustment and link the original transaction. Use a new reference for each distinct adjustment.</p>
+<form method="post" th:action="@{/leave-credits/{id}/adjustments(id=${account.id})}" th:object="${form}"><div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div>
+<label class="form-label" for="type">Adjustment direction</label><select id="type" class="form-select" th:field="*{type}"><option value="ADJUSTMENT_CREDIT">Credit (add)</option><option value="ADJUSTMENT_DEBIT">Debit (subtract)</option></select>
+<label for="amount" class="form-label mt-3">Amount (positive magnitude)</label><input id="amount" class="form-control" type="number" th:field="*{amount}" required min="0.001" step="0.001">
+
+<label for="effectiveDate" class="form-label mt-3">Effective date</label><input id="effectiveDate" class="form-control" type="date" th:field="*{effectiveDate}" required>
+
+<label for="reference" class="form-label mt-3">Unique adjustment reference</label><input id="reference" class="form-control" type="text" th:field="*{reference}" required maxlength="150">
+
+<label for="remarks" class="form-label mt-3">Reason</label><input id="remarks" class="form-control" type="text" th:field="*{remarks}" required maxlength="1000">
+
+<label for="compensatesId" class="form-label mt-3">Original entry (optional correction link)</label>
+<select id="compensatesId" class="form-select" th:field="*{compensatesId}"><option value="">Independent adjustment</option>
+<option th:each="t : ${transactions}" th:value="${t.id}" th:text="${t.effectiveDate} + ' / ' + ${t.reference} + ' / ' + ${t.amount}"></option></select>
+
+<button class="btn btn-primary mt-3">Post adjustment</button> <a th:href="@{/leave-credits}">Back to accounts</a></form>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

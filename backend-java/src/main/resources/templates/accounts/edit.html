@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit account access')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header>
+<main id="main" class="container py-5"><h1 class="h2">Edit account access</h1>
+<p th:text="${account.username}"></p>
+<form method="post" th:action="@{/accounts/{id}/edit(id=${account.id})}" th:object="${editForm}">
+<div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div>
+<input type="hidden" th:field="*{credentialsVersion}">
+<label class="d-block mb-3"><input type="checkbox" th:field="*{enabled}"> Account enabled</label>
+<fieldset class="mb-3"><legend class="h5">Roles</legend><label class="d-block" th:each="role : ${availableRoles}">
+<input type="checkbox" th:field="*{roles}" th:value="${role}"> <span th:text="${role}"></span></label></fieldset>
+<p>Role and status changes end existing sessions. Signing assignments are configured separately.</p>
+<label for="operatorPassword" class="form-label">Your current password</label>
+<input id="operatorPassword" name="operatorPassword" type="password" autocomplete="current-password" class="form-control mb-3" required>
+<button class="btn btn-primary">Save access</button> <a th:href="@{/accounts}">Cancel</a>
+</form></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

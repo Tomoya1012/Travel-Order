@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Application review and status')}"></head><body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4"><h1 class="h2">Application review and status</h1><p class="alert alert-success" th:if="${param.submitted}">Your application was submitted to the Department Head. No leave credits have been deducted.</p>
+<p><strong th:text="${leaveApplication.reference}"></strong> · <span th:text="${leaveApplication.status.label}"></span></p>
+<p th:text="${(leaveApplication.startDate ?: 'Dates incomplete') + ' to ' + (leaveApplication.endDate ?: '')}"></p>
+<p><a th:href="@{/my/leave/{id}/documents(id=${leaveApplication.id})}">Required categories and supporting documents</a></p>
+<section th:if="${employee != null}"><h2 class="h5">Current employee details</h2><p th:text="${employee.firstName + ' ' + employee.lastName + ' — ' + employee.department + ', ' + employee.position}"></p><p th:text="${'Salary: ' + (employee.salary ?: 'Ask HR to complete')}"></p></section>
+<section th:if="${leaveApplication.submittedAt != null}"><h2 class="h5">Details at submission</h2><p th:text="${leaveApplication.firstNameSnapshot + ' ' + leaveApplication.lastNameSnapshot + ' — ' + leaveApplication.departmentSnapshot + ', ' + leaveApplication.positionSnapshot}"></p><p th:text="${'Salary: ' + leaveApplication.salarySnapshot}"></p><p th:text="${leaveApplication.leaveNameSnapshot + ' · Filed ' + leaveApplication.filingDate}"></p></section>
+<p th:text="${leaveTypeLabel}"></p><p th:if="${leaveApplication.partialDate != null}" th:text="${'Partial date: ' + leaveApplication.partialDate + ', fraction: ' + leaveApplication.partialFraction}"></p><dl><dt>Leave details</dt><dd th:text="${leaveApplication.detailKind?.label ?: 'Incomplete'}"></dd><dt>Location</dt><dd th:text="${leaveApplication.location ?: 'Not applicable'}"></dd><dt>Illness</dt><dd th:text="${leaveApplication.illness ?: 'Not applicable'}"></dd><dt>Commutation</dt><dd th:text="${leaveApplication.commutation?.label ?: 'Incomplete'}"></dd><dt>Remarks</dt><dd th:text="${leaveApplication.remarks ?: 'None'}"></dd></dl>
+<section class="card p-3 my-3" th:if="${preview.deduction != null}">
+ <h2 class="h4">Calculation preview</h2><p>Estimated only. Submission does not deduct or reserve credits.</p>
+ <dl class="row"><dt class="col-sm-5">Working days applied for</dt><dd class="col-sm-7" th:text="${preview.workingDays}"></dd>
+ <dt class="col-sm-5">Estimated credit charge</dt><dd class="col-sm-7" th:text="${preview.deduction.calculation.chargeableUnits ?: 'Not available'}"></dd>
+ <dt class="col-sm-5">Balance at calculation</dt><dd class="col-sm-7" th:text="${preview.deduction.balance.currentBalance ?: 'Not available'}"></dd>
+ <dt class="col-sm-5">Projected balance</dt><dd class="col-sm-7" th:text="${preview.deduction.projectedBalance ?: 'Not available'}"></dd></dl>
+ <table class="table"><thead><tr><th>Date</th><th>Day</th><th>Working minutes requested</th><th>Credit charge</th></tr></thead><tbody>
+ <tr th:each="day : ${preview.deduction.calculation.perDateBreakdown}"><td th:text="${day.date}"></td>
+ <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(day.classification.name(),'_',' ')))}"></td>
+ <td th:text="${day.requestedMinutes ?: 'Not available'}"></td><td th:text="${day.chargeableUnits ?: 'Not available'}"></td></tr></tbody></table></section>
+ <div class="alert alert-warning" th:if="${!preview.blockers.isEmpty()}"><strong>Before you can submit</strong><ul><li th:each="item : ${preview.blockers}" th:text="${item}"></li></ul></div>
+ <ul class="text-secondary"><li th:each="item : ${preview.warnings}" th:text="${item}"></li></ul>
+<p class="alert alert-warning" th:if="${leaveApplication.status.name() == 'RETURNED_FOR_CORRECTION'}">Review the return reason in workflow history below. You may correct the application and resubmit with a new signature. The preview above uses your current corrections; previous submissions remain available below.</p>
+<div th:if="${leaveApplication.editable and canCreate}"><a class="btn btn-outline-primary" th:href="@{/my/leave/{id}/edit(id=${leaveApplication.id})}">Edit application</a>
+<form class="my-3" th:if="${preview.ready()}" th:action="@{/my/leave/{id}/sign(id=${leaveApplication.id})}" method="post"><input type="hidden" name="version" th:value="${leaveApplication.version}"><button class="btn btn-primary">Review and sign for submission</button></form>
+<form class="my-3" th:if="${leaveApplication.status.name() == 'DRAFT'}" th:action="@{/my/leave/{id}/delete(id=${leaveApplication.id})}" method="post"><input type="hidden" name="version" th:value="${leaveApplication.version}"><button class="btn btn-outline-danger">Delete this draft</button></form></div>
+<section th:replace="~{fragments/authority-decision :: decision}"></section>
+<section th:replace="~{fragments/hr-certification :: certification}"></section>
+<p th:if="${leaveApplication.status.name() == 'FINALIZED'}"><a class="btn btn-outline-primary" th:href="@{/my/leave/{id}/form6(id=${leaveApplication.id})}">Finalized CSC Form No. 6</a></p>
+<section th:if="${certification != null}"><h2 class="h4">Current leave balances</h2><p th:each="balance : ${balances}" th:text="${balance.leaveCode+' : '+(balance.currentBalance ?: 'No verified account')}"></p></section>
+<section th:if="${leaveApplication.submittedAt != null}"><h2 class="h4">Workflow history</h2>
+<p th:each="route : ${routes}" th:text="${'Routed to '+#strings.capitalize(#strings.toLowerCase(#strings.replace(route.authority_type,'_',' ')))+': '+route.approver_name}"></p>
+<ol><li th:each="event : ${events}"><span th:text="${event.label}"></span> · <time th:text="${event.occurred_at}"></time><p th:if="${event.remarks != null}" th:text="${event.remarks}"></p></li></ol>
+<h3 class="h5">Preserved submissions and applicant signatures</h3><ul><li th:each="revision : ${revisions}"><a th:href="@{/my/leave/{id}/revisions/{revision}(id=${leaveApplication.id},revision=${revision.revision})}" th:text="${'Submission '+(revision.revision+1)+' — '+revision.submitted_at}"></a></li></ul>
+<img width="600" height="200" class="applicant-signature" alt="Your submitted electronic signature" th:src="@{/my/leave/{id}/signature(id=${leaveApplication.id})}"></section>
+<a th:href="@{/my/leave}">Back to my applications</a></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

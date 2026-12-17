@@ -1,0 +1,40 @@
+debug: false
+trace: false
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      schema: ${HRMIS_DB_SCHEMA}
+      data-source-properties:
+        logServerErrorDetail: false
+  jpa:
+    show-sql: false
+    properties:
+      hibernate.default_schema: ${HRMIS_DB_SCHEMA}
+  flyway:
+    enabled: false
+server:
+  address: 127.0.0.1
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '127\.0\.0\.1|0:0:0:0:0:0:0:1|::1'
+      remote-ip-header: X-Forwarded-For
+      protocol-header: X-Forwarded-Proto
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    org.hibernate: WARN
+    org.apache.pdfbox: "OFF"
+    org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor: INFO

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Leave type')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Leave type</h1>
+<form method="post" th:action="@{${recordId == null ? '/admin/leave-types/new' : '/admin/leave-types/' + recordId + '/edit'}}" th:object="${form}"><div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div>
+<input type="hidden" th:field="*{version}">
+<label for="code" class="form-label mt-3">Code</label><input id="code" class="form-control" type="text" th:field="*{code}" required maxlength="30" pattern="[A-Z][A-Z0-9_]{0,29}">
+
+<label for="name" class="form-label mt-3">Name</label><input id="name" class="form-control" type="text" th:field="*{name}" required maxlength="150">
+
+<label for="description" class="form-label mt-3">Description (optional)</label><input id="description" class="form-control" type="text" th:field="*{description}" maxlength="1000">
+
+<label class="d-block mt-3"><input type="checkbox" th:field="*{active}"> Active</label>
+<label class="d-block mt-3"><input type="checkbox" th:field="*{creditBased}"> Credit based</label>
+<button class="btn btn-primary mt-4">Save leave type</button> <a th:href="@{/admin/leave-types}">Cancel</a></form>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

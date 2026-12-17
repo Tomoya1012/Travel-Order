@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=gov.lgu.hrmis.operations.ProductionEnvironment

@@ -3,5 +3,17 @@ dist
 .env
 .env.local
 *.local
+backend/.env
+infra/.env
+backend/.venv/
+backend/.pytest_cache/
+backend/.coverage
+backend/**/__pycache__/
+backend/**/*.py[cod]
 public/assets/*.tmp
 .netlify
+hrmosystem-main
+backend-java/target/
+backend-java/.env
+*.log
+*.hprof

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign Approving Authority decision')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1 class="h2">Sign Approving Authority decision</h1><p th:text="${leaveApplication.reference}"></p><h2 class="h4" th:text="${decisionLabel}"></h2><p th:text="${intent.remarks ?: 'No remarks'}"></p>
+<p th:if="${intent.action == 'APPROVE'}">Section 7.C will be derived at HR certification from certified charge and available balance.</p>
+<p>This decision, its approval particulars and remarks are fixed for this signing session. Review the application before signing.</p>
+<form id="signature-form" th:action="@{/approving-authority/leave/{id}/commit(id=${leaveApplication.id})}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="challenge" th:value="${challenge}"><label for="signature-canvas" class="form-label">Draw your fresh Approving Authority electronic signature</label>
+<canvas id="signature-canvas" width="600" height="200" class="applicant-signature" tabindex="0" aria-label="Signature drawing area"></canvas>
+<button id="clear-signature" class="btn btn-outline-secondary my-2" type="button">Clear signature</button><input id="signature-file" type="file" name="signature" accept="image/png" hidden>
+<div class="mb-3"><label for="currentPassword" class="form-label">Confirm your current password</label><input class="form-control" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" maxlength="128" required></div>
+<p>This electronic signature applies only to this action. It is not a PKI digital signature. The signing session expires in ten minutes.</p>
+<p id="signature-error" role="alert"></p><button class="btn btn-primary" type="submit">Sign and record action</button><a th:href="@{/approving-authority/leave/{id}(id=${leaveApplication.id})}">Return to review</a>
+</form></main><footer th:replace="~{fragments/layout :: footer}"></footer><script th:src="@{/js/applicant-signature.js}" defer></script></body></html>

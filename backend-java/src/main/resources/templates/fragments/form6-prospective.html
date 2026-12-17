@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="facts(review)" th:if="${review != null and review.form6 != null}" class="card p-3 my-3">
+<h2 class="h4">Prospective Form 6 facts</h2><p>Agency: <span th:text="${review.form6.agencyName ?: 'Not recorded — HR configuration required'}"></span></p>
+<p>Charged account: <span th:text="${review.form6.chargedAccount}"></span>. Balances are available credits immediately before and after this application's charge, not reconstructed accrual totals.</p>
+<table class="table"><thead><tr><th>Account</th><th>Before charge</th><th>This charge</th><th>After charge</th></tr></thead><tbody><tr th:each="entry : ${review.form6.balances}"><td th:text="${entry.key}"></td><td th:text="${entry.value.before ?: 'Not recorded'}"></td><td th:text="${entry.value.charge ?: 'Not recorded'}"></td><td th:text="${entry.value.after ?: 'Not recorded'}"></td></tr></tbody></table>
+</section></body></html>

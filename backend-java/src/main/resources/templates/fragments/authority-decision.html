@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="decision" th:if="${authorityDecision != null}" class="card p-3 my-3">
+<h2 class="h4">Approving authority decision</h2>
+<p th:text="${authorityDecision.action == 'APPROVE' ? (leaveApplication.status.name() == 'FINALIZED' ? 'Approved by approving authority — HR finalized' : 'Approved by approving authority — pending HR certification') : 'Disapproved'}"></p>
+<p><time th:text="${authorityDecision.signed_at}"></time></p>
+<p th:text="${authorityDecision.remarks ?: 'No decision remarks'}"></p>
+<p th:if="${authorityDecision.action == 'APPROVE' and authorityDecision.allocation_mode == 'HR_DERIVED'}">Section 7.C is determined by HR certification.</p><dl th:if="${authorityDecision.action == 'APPROVE' and authorityDecision.allocation_mode == 'LEGACY'}">
+<dt>Approved days with pay</dt><dd th:text="${authorityDecision.days_with_pay}"></dd>
+<dt>Approved days without pay</dt><dd th:text="${authorityDecision.days_without_pay}"></dd>
+<dt>Others (specify)</dt><dd th:text="${authorityDecision.other_particulars ?: 'None'}"></dd></dl>
+</section></body></html>

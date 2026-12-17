@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Work schedules')}" ></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-5"><h1 class="h2">Work schedules</h1>
+<a class="btn btn-primary my-3" th:href="@{/work-schedules/new}">Add schedule</a>
+<p>Schedules describe approved working time. Assigned definitions are retained for history; create a successor schedule when hours change.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Code / name</th><th>Calculation regime</th><th>Approval reference</th><th>Active</th><th>Action</th></tr></thead>
+<tbody><tr th:each="s : ${schedules}"><td><span th:text="${s.code}"></span> / <span th:text="${s.name}"></span></td><td th:text="${s.kind}"></td><td th:text="${s.approvalReference}"></td><td th:text="${s.active}"></td><td><a th:href="@{/work-schedules/{id}/edit(id=${s.id})}">View / edit</a></td></tr></tbody></table></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('HR certification review')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1>HR certification review</h1><p th:text="${leaveApplication.reference+' — '+leaveApplication.status.label}"></p>
+<p><a th:href="@{/hr-certification/leave/{id}/documents(id=${leaveApplication.id})}">Review supporting documents</a> · <a th:href="@{/hr-form6-configuration}">Verified Form 6 configuration</a></p>
+<section th:replace="~{fragments/form6-prospective :: facts(${finalReview})}"></section>
+<section th:replace="~{fragments/form6-prospective :: facts(${certifiedReview})}"></section>
+<p th:text="${leaveApplication.firstNameSnapshot+' '+leaveApplication.lastNameSnapshot+' / '+leaveApplication.departmentSnapshot}"></p>
+<p th:text="${leaveApplication.leaveNameSnapshot+' / '+leaveApplication.startDate+' to '+leaveApplication.endDate}"></p>
+<dl><dt>Submitted leave details</dt><dd th:text="${leaveApplication.detailKind}"></dd>
+<dt>Location</dt><dd th:text="${leaveApplication.location ?: 'Not applicable'}"></dd>
+<dt>Illness</dt><dd th:text="${leaveApplication.illness ?: 'Not applicable'}"></dd>
+<dt>Applicant remarks</dt><dd th:text="${leaveApplication.remarks ?: 'None'}"></dd>
+<dt>Commutation</dt><dd th:text="${leaveApplication.commutation}"></dd>
+<dt>Partial date / fraction</dt><dd th:text="${(leaveApplication.partialDate ?: 'None')+' / '+(leaveApplication.partialFraction ?: '')}"></dd></dl>
+<section th:replace="~{fragments/authority-decision :: decision}"></section>
+<p>Submitted estimate: <strong th:text="${leaveApplication.estimatedCharge}"></strong> credit days. This historical estimate is preserved.</p>
+<section th:if="${finalReview != null}"><h2 class="h4">Current final validation</h2><p class="alert alert-info">Pay allocation and deduction are calculated by the system from certified balances. These values are read-only. An unpaid outcome does not deduct leave credits.</p>
+<ul class="alert alert-warning" th:if="${!finalReview.ready()}"><li th:each="b : ${finalReview.blockers}" th:text="${b}"></li></ul>
+<ul><li th:each="w : ${finalReview.deduction.warnings}" th:text="${w}"></li></ul>
+<dl><dt>Final credit charge</dt><dd th:text="${finalReview.deduction.calculation.chargeableUnits ?: 'Unavailable'}"></dd>
+<th:block th:if="${finalReview.allocation != null}"><dt>Days with pay (7.C)</dt><dd th:text="${finalReview.allocation.daysWithPay}"></dd><dt>Days without pay (7.C)</dt><dd th:text="${finalReview.allocation.daysWithoutPay}"></dd><dt>Deduction</dt><dd th:text="${finalReview.allocation.deduction}"></dd></th:block><dt>Current balance</dt><dd th:text="${finalReview.deduction.balance.currentBalance ?: 'Unavailable'}"></dd>
+<dt>Balance after finalization</dt><dd th:text="${finalReview.deduction.projectedBalance ?: 'Unavailable'}"></dd></dl>
+<table class="table"><thead><tr><th>Date</th><th>Schedule</th><th>Minutes</th><th>Charge</th><th>Basis</th></tr></thead>
+<tbody><tr th:each="d : ${finalReview.deduction.calculation.perDateBreakdown}"><td th:text="${d.date}"></td><td th:text="${d.schedule}"></td><td th:text="${d.requestedMinutes}"></td><td th:text="${d.chargeableUnits}"></td><td th:text="${d.reason}"></td></tr></tbody></table>
+<form th:if="${finalReview.ready()}" method="post" th:action="@{/hr-certification/leave/{id}/sign(id=${leaveApplication.id})}">
+<input type="hidden" name="version" th:value="${leaveApplication.version}"><button class="btn btn-primary">Review certification and sign</button></form></section>
+<section th:replace="~{fragments/hr-certification :: certification}"></section>
+<p th:if="${leaveApplication.status.name() == 'FINALIZED'}"><a class="btn btn-outline-primary" th:href="@{/hr-certification/leave/{id}/form6(id=${leaveApplication.id})}">Finalized CSC Form No. 6</a></p>
+<section th:if="${certifiedReview != null}"><h2 class="h4">Preserved certified calculation</h2>
+<table class="table"><thead><tr><th>Date</th><th>Schedule</th><th>Minutes</th><th>Charge</th><th>Basis</th></tr></thead>
+<tbody><tr th:each="d : ${certifiedReview.deduction.calculation.perDateBreakdown}"><td th:text="${d.date}"></td><td th:text="${d.schedule}"></td><td th:text="${d.requestedMinutes}"></td><td th:text="${d.chargeableUnits}"></td><td th:text="${d.reason}"></td></tr></tbody></table></section>
+<img th:if="${certification != null}" width="600" height="200" alt="HR certification signature" th:src="@{/hr-certification/leave/{id}/signature(id=${leaveApplication.id})}">
+<h2 class="h4">Workflow history</h2><ol><li th:each="event : ${events}"><span th:text="${event.label}"></span> <time th:text="${event.occurred_at}"></time></li></ol>
+<a th:href="@{/hr-certification/leave}">Back to inbox</a></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

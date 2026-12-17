@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Supporting documents')}"></head>
+<body><header th:replace="~{fragments/layout :: header(${administrator})}"></header><main id="main" class="container py-4">
+<h1>Supporting documents</h1><p th:text="${leaveApplication.reference}"></p>
+<p>Attach the configured evidence for your selected leave type before signing. HR reviews the private files before finalization.</p>
+<h2 class="h4">Required categories</h2><p th:if="${requirements.empty}">No mandatory category is configured for this revision.</p>
+<ul><li th:each="r : ${requirements}" th:text="${r}"></li></ul>
+<p>PDF, JPEG or PNG; 2 MiB per file; 10 uploads including replacements per revision. Files remain private. Content validation is not a malware scan.</p>
+<p>Before signing, replace an incorrect file by selecting it below. Previous bytes remain recorded. After signing, uploads and replacements are closed to preserve the signed evidence. HR records its review of each file.</p>
+<form th:if="${!hrAccess and leaveApplication.editable}" th:action="@{${base+'/documents'}}" method="post" enctype="multipart/form-data" class="card p-3 mb-3">
+<input type="hidden" name="version" th:value="${leaveApplication.version}"><input type="hidden" name="requestId" th:value="${requestId}">
+<label>Category<select class="form-select" name="category"><option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option></select></label>
+<label>Replace an existing file (optional)<select class="form-select" name="supersedes"><option value="">New document</option><option th:each="d : ${documents}" th:if="${!d.replaced}" th:value="${d.id}" th:text="${d.filename+' / revision '+d.revision}"></option></select></label>
+<label>File<input class="form-control" type="file" name="file" accept="application/pdf,image/jpeg,image/png" required></label><button class="btn btn-primary mt-2">Upload</button></form>
+<section th:each="d : ${documents}" class="card p-3 mb-3"><h2 class="h5"><a th:href="@{${base+'/documents/'+d.id}}" th:text="${d.filename}"></a></h2>
+<p th:text="${d.category+' / revision '+d.revision+' / '+d.byte_size+' bytes / '+d.review_status+(d.replaced ? ' / REPLACED' : '')}"></p>
+<p th:text="${d.remarks}"></p>
+<form th:if="${hrAccess and leaveApplication.status.name() == 'PENDING_HR_CERTIFICATION' and d.revision == leaveApplication.revision and !d.replaced and d.review_status == 'PENDING'}" method="post" th:action="@{${base+'/documents/'+d.id+'/review'}}">
+<label>Decision<select name="decision" class="form-select"><option value="ACCEPTED">Accept</option><option value="REJECTED">Reject</option></select></label>
+<label>Review reason<textarea name="remarks" maxlength="1000" required class="form-control"></textarea></label><button class="btn btn-primary mt-2">Record immutable review</button></form></section>
+<a th:href="@{${base}}">Back to application</a></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>
