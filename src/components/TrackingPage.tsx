@@ -408,7 +408,7 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
               {order.remarks && (
                 <div
                   className={
-                    order.status === 'REJECTED'
+                    order.status === 'REJECTED' || order.status === 'CANCELLED'
                       ? 'alert alert-error'
                       : order.status === 'CORRECTION_REQUESTED'
                         ? 'alert alert-warning'
@@ -495,6 +495,12 @@ export function TrackingPage({ initialToken, onBackHome }: TrackingPageProps) {
                           >
                             <option value="MAYOR">Municipal Mayor</option>
                             <option value="VICE_MAYOR">Municipal Vice Mayor</option>
+                            {order.signing_authority === 'ACTING_MAYOR' && (
+                              <option value="ACTING_MAYOR">
+                                Acting Municipal Mayor
+                                {order.signatory_name ? ` (${order.signatory_name})` : ''}
+                              </option>
+                            )}
                           </select>
                         </div>
                         <div className="form-group">

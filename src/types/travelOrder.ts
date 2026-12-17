@@ -1,4 +1,4 @@
-export type SigningAuthority = 'MAYOR' | 'VICE_MAYOR';
+export type SigningAuthority = 'MAYOR' | 'VICE_MAYOR' | 'ACTING_MAYOR';
 
 export type TravelOrderStatus =
   | 'PENDING_REVIEW'
@@ -6,7 +6,8 @@ export type TravelOrderStatus =
   | 'VERIFIED'
   | 'APPROVED'
   | 'CORRECTION_REQUESTED'
-  | 'REJECTED';
+  | 'REJECTED'
+  | 'CANCELLED';
 
 export interface AppSettings {
   id: number;

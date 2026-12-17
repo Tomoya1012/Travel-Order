@@ -5,6 +5,7 @@ import type {
   AppSettings,
   AuditLog,
   PublicApprovedTravelOrderPrint,
+  SigningAuthority,
   SubmissionResult,
   TrackedTravelOrder,
   TravelOrderInput,
@@ -266,6 +267,31 @@ export const travelOrderService = {
       p_persons_contacted: input.persons_contacted,
       p_department_head: input.department_head,
       p_remarks: input.remarks?.trim() || null,
+    });
+    if (error) throw new Error(error.message);
+    return data as AdminTravelOrder;
+  },
+
+  async cancelApprovedOrder(orderId: string, remarks: string): Promise<AdminTravelOrder> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('admin_cancel_approved_order', {
+      p_order_id: orderId,
+      p_remarks: remarks,
+    });
+    if (error) throw new Error(error.message);
+    return data as AdminTravelOrder;
+  },
+
+  async updateSigningAuthority(
+    orderId: string,
+    signingAuthority: SigningAuthority,
+    actingMayorName?: string
+  ): Promise<AdminTravelOrder> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('admin_update_signing_authority', {
+      p_order_id: orderId,
+      p_signing_authority: signingAuthority,
+      p_acting_mayor_name: actingMayorName?.trim() || null,
     });
     if (error) throw new Error(error.message);
     return data as AdminTravelOrder;

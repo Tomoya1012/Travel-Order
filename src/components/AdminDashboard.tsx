@@ -78,6 +78,8 @@ export function AdminDashboard({
   const [selectedOrder, setSelectedOrder] = useState<AdminTravelOrder | null>(null);
   const [actionRemarks, setActionRemarks] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
+  const [authorityChoice, setAuthorityChoice] = useState<SigningAuthority>('MAYOR');
+  const [actingMayorName, setActingMayorName] = useState('');
   const [editingApproved, setEditingApproved] = useState(false);
   const [editForm, setEditForm] = useState({
     applicant_name: '',
@@ -207,6 +209,7 @@ export function AdminDashboard({
       APPROVED: 0,
       CORRECTION_REQUESTED: 0,
       REJECTED: 0,
+      CANCELLED: 0,
     };
     for (const o of orders) {
       byStatus[o.status] = (byStatus[o.status] || 0) + 1;
@@ -217,7 +220,17 @@ export function AdminDashboard({
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return orders.filter((o) => {
-      if (statusFilter !== 'ALL' && o.status !== statusFilter) return false;
+      if (statusFilter === 'PENDING_GROUP') {
+        if (
+          o.status !== 'PENDING_REVIEW' &&
+          o.status !== 'FOR_VERIFICATION' &&
+          o.status !== 'VERIFIED'
+        ) {
+          return false;
+        }
+      } else if (statusFilter !== 'ALL' && o.status !== statusFilter) {
+        return false;
+      }
       if (authorityFilter !== 'ALL' && o.signing_authority !== (authorityFilter as SigningAuthority)) {
         return false;
       }
@@ -238,14 +251,19 @@ export function AdminDashboard({
   };
 
   const runOrderAction = async (
-    action: 'start_review' | 'verify' | 'approve' | 'correction' | 'reject'
+    action: 'start_review' | 'verify' | 'approve' | 'correction' | 'reject' | 'cancel'
   ) => {
     if (!selectedOrder || actionBusy) return;
-    if ((action === 'correction' || action === 'reject') && !actionRemarks.trim()) {
+    if (
+      (action === 'correction' || action === 'reject' || action === 'cancel') &&
+      !actionRemarks.trim()
+    ) {
       setError(
         action === 'correction'
           ? 'Please enter remarks explaining what needs to be corrected.'
-          : 'Please enter a rejection reason.'
+          : action === 'cancel'
+            ? 'Please enter remarks explaining why this approved travel order is being cancelled.'
+            : 'Please enter a rejection reason.'
       );
       return;
     }
@@ -272,6 +290,12 @@ export function AdminDashboard({
       } else if (action === 'correction') {
         updated = await travelOrderService.requestCorrection(selectedOrder.id, actionRemarks);
         setFeedback(`Correction requested for ${updated.reference_number}.`);
+      } else if (action === 'cancel') {
+        updated = await travelOrderService.cancelApprovedOrder(selectedOrder.id, actionRemarks);
+        setPrintOrder((prev) => (prev?.id === updated.id ? null : prev));
+        setFeedback(
+          `Marked Travel Order ${updated.travel_order_number || updated.reference_number} as Cancelled.`
+        );
       } else {
         updated = await travelOrderService.rejectOrder(selectedOrder.id, actionRemarks);
         setFeedback(`Application ${updated.reference_number} rejected.`);
@@ -343,6 +367,42 @@ export function AdminDashboard({
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update approved travel order.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleChangeSigningAuthority = async (
+    nextAuthority: SigningAuthority,
+    customActingName = actingMayorName
+  ) => {
+    if (!selectedOrder || actionBusy) return;
+    if (nextAuthority === 'ACTING_MAYOR' && !customActingName.trim()) {
+      setError('Please enter the name of the Acting Municipal Mayor.');
+      return;
+    }
+    setActionBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const updated = await travelOrderService.updateSigningAuthority(
+        selectedOrder.id,
+        nextAuthority,
+        nextAuthority === 'ACTING_MAYOR' ? customActingName : undefined
+      );
+      setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      setSelectedOrder(updated);
+      setAuthorityChoice(updated.signing_authority);
+      setActingMayorName(
+        updated.signing_authority === 'ACTING_MAYOR' ? updated.signatory_name_snapshot || '' : ''
+      );
+      setPrintOrder((prev) => (prev?.id === updated.id ? updated : prev));
+      setFeedback(
+        `Updated Signing Authority for ${updated.travel_order_number || updated.reference_number} to ${formatAuthorityLabel(updated.signing_authority)}${updated.signing_authority === 'ACTING_MAYOR' && updated.signatory_name_snapshot ? ` (${updated.signatory_name_snapshot})` : ''}.`
+      );
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update signing authority.');
     } finally {
       setActionBusy(false);
     }
@@ -508,33 +568,15 @@ export function AdminDashboard({
             <div className="counters-grid">
               <button
                 type="button"
-                className={`counter-card ${statusFilter === 'PENDING_REVIEW' ? 'active' : ''}`}
+                className={`counter-card ${statusFilter === 'PENDING_GROUP' ? 'active' : ''}`}
                 onClick={() =>
-                  setStatusFilter(statusFilter === 'PENDING_REVIEW' ? 'ALL' : 'PENDING_REVIEW')
+                  setStatusFilter(statusFilter === 'PENDING_GROUP' ? 'ALL' : 'PENDING_GROUP')
                 }
               >
                 <span className="counter-label">Pending Applications</span>
-                <span className="counter-value">{counts.PENDING_REVIEW}</span>
-              </button>
-              <button
-                type="button"
-                className={`counter-card ${statusFilter === 'FOR_VERIFICATION' ? 'active' : ''}`}
-                onClick={() =>
-                  setStatusFilter(
-                    statusFilter === 'FOR_VERIFICATION' ? 'ALL' : 'FOR_VERIFICATION'
-                  )
-                }
-              >
-                <span className="counter-label">For Verification</span>
-                <span className="counter-value">{counts.FOR_VERIFICATION}</span>
-              </button>
-              <button
-                type="button"
-                className={`counter-card ${statusFilter === 'VERIFIED' ? 'active' : ''}`}
-                onClick={() => setStatusFilter(statusFilter === 'VERIFIED' ? 'ALL' : 'VERIFIED')}
-              >
-                <span className="counter-label">Verified</span>
-                <span className="counter-value">{counts.VERIFIED}</span>
+                <span className="counter-value">
+                  {counts.PENDING_REVIEW + counts.FOR_VERIFICATION + counts.VERIFIED}
+                </span>
               </button>
               <button
                 type="button"
@@ -551,6 +593,14 @@ export function AdminDashboard({
               >
                 <span className="counter-label">Rejected</span>
                 <span className="counter-value">{counts.REJECTED}</span>
+              </button>
+              <button
+                type="button"
+                className={`counter-card ${statusFilter === 'CANCELLED' ? 'active' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'CANCELLED' ? 'ALL' : 'CANCELLED')}
+              >
+                <span className="counter-label">Cancelled</span>
+                <span className="counter-value">{counts.CANCELLED}</span>
               </button>
             </div>
 
@@ -572,12 +622,11 @@ export function AdminDashboard({
                   onChange={(e) => setStatusFilter(e.target.value)}
                 >
                   <option value="ALL">All Statuses</option>
-                  <option value="PENDING_REVIEW">Pending Review</option>
-                  <option value="FOR_VERIFICATION">For Verification</option>
-                  <option value="VERIFIED">Verified</option>
+                  <option value="PENDING_GROUP">Pending Applications</option>
                   <option value="APPROVED">Approved</option>
                   <option value="CORRECTION_REQUESTED">Correction Requested</option>
                   <option value="REJECTED">Rejected</option>
+                  <option value="CANCELLED">Cancelled</option>
                 </select>
                 <select
                   aria-label="Filter by signing authority"
@@ -587,6 +636,7 @@ export function AdminDashboard({
                   <option value="ALL">All Authorities</option>
                   <option value="MAYOR">Municipal Mayor</option>
                   <option value="VICE_MAYOR">Municipal Vice Mayor</option>
+                  <option value="ACTING_MAYOR">Acting Municipal Mayor</option>
                 </select>
                 <button
                   type="button"
@@ -655,6 +705,12 @@ export function AdminDashboard({
                                 onClick={() => {
                                   setSelectedOrder(order);
                                   setActionRemarks(order.remarks || '');
+                                  setAuthorityChoice(order.signing_authority);
+                                  setActingMayorName(
+                                    order.signing_authority === 'ACTING_MAYOR'
+                                      ? order.signatory_name_snapshot || ''
+                                      : ''
+                                  );
                                   setEditingApproved(false);
                                   setError(null);
                                 }}
@@ -885,7 +941,58 @@ export function AdminDashboard({
               <dl className="summary-grid">
                 <div>
                   <dt>Signing Authority</dt>
-                  <dd>{formatAuthorityLabel(selectedOrder.signing_authority)}</dd>
+                  <dd>
+                    {selectedOrder.status === 'REJECTED' || selectedOrder.status === 'CANCELLED' ? (
+                      <>
+                        {formatAuthorityLabel(selectedOrder.signing_authority)}
+                        {selectedOrder.signing_authority === 'ACTING_MAYOR' &&
+                        selectedOrder.signatory_name_snapshot
+                          ? ` (${selectedOrder.signatory_name_snapshot})`
+                          : ''}
+                      </>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        <select
+                          aria-label="Signing Authority"
+                          value={authorityChoice}
+                          disabled={actionBusy}
+                          onChange={(e) => {
+                            const next = e.target.value as SigningAuthority;
+                            setAuthorityChoice(next);
+                            if (next !== 'ACTING_MAYOR') {
+                              void handleChangeSigningAuthority(next);
+                            }
+                          }}
+                        >
+                          <option value="MAYOR">Municipal Mayor</option>
+                          <option value="VICE_MAYOR">Municipal Vice Mayor</option>
+                          <option value="ACTING_MAYOR">Acting Municipal Mayor</option>
+                        </select>
+                        {authorityChoice === 'ACTING_MAYOR' && (
+                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                            <input
+                              type="text"
+                              aria-label="Acting Municipal Mayor Name"
+                              placeholder="Enter Acting Municipal Mayor name"
+                              value={actingMayorName}
+                              disabled={actionBusy}
+                              onChange={(e) => setActingMayorName(e.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              disabled={actionBusy || !actingMayorName.trim()}
+                              onClick={() =>
+                                void handleChangeSigningAuthority('ACTING_MAYOR', actingMayorName)
+                              }
+                            >
+                              Save
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt>Submission Date</dt>
@@ -1085,7 +1192,8 @@ export function AdminDashboard({
                 <>
               <div className="form-group">
                 <label htmlFor="admin-remarks">
-                  HR / Admin Remarks (required for Request Correction or Reject)
+                  HR / Admin Remarks (required for Request Correction, Reject, or Mark as
+                  Cancelled)
                 </label>
                 <textarea
                   id="admin-remarks"
@@ -1145,7 +1253,8 @@ export function AdminDashboard({
                   disabled={
                     actionBusy ||
                     selectedOrder.status === 'APPROVED' ||
-                    selectedOrder.status === 'REJECTED'
+                    selectedOrder.status === 'REJECTED' ||
+                    selectedOrder.status === 'CANCELLED'
                   }
                   onClick={() => void runOrderAction('correction')}
                 >
@@ -1158,7 +1267,8 @@ export function AdminDashboard({
                   disabled={
                     actionBusy ||
                     selectedOrder.status === 'APPROVED' ||
-                    selectedOrder.status === 'REJECTED'
+                    selectedOrder.status === 'REJECTED' ||
+                    selectedOrder.status === 'CANCELLED'
                   }
                   onClick={() => void runOrderAction('reject')}
                 >
@@ -1175,6 +1285,15 @@ export function AdminDashboard({
                       onClick={() => handleStartEditApproved(selectedOrder)}
                     >
                       EDIT APPROVED ENTRY
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={actionBusy}
+                      onClick={() => void runOrderAction('cancel')}
+                    >
+                      <XCircle size={15} />
+                      MARK AS CANCELLED
                     </button>
                     <button
                       type="button"

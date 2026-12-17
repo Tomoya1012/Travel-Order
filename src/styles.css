@@ -499,6 +499,12 @@ textarea:focus {
   color: #991b1b;
 }
 
+.badge-cancelled {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
 .badge-neutral {
   background: #eef2f7;
   color: #334155;
@@ -1355,7 +1361,11 @@ textarea:focus {
     display: block !important;
   }
 
-  .no-print {
+  .no-print,
+  body > :not(#root),
+  [id*='netlify' i],
+  [class*='netlify' i],
+  iframe[src*='netlify' i] {
     display: none !important;
   }
 
@@ -1664,6 +1674,7 @@ textarea:focus {
 
 .csm-sqd-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.8rem;
 }
@@ -1673,6 +1684,7 @@ textarea:focus {
   border: 1px solid #111827;
   padding: 0.35rem 0.4rem;
   vertical-align: middle;
+  overflow-wrap: break-word;
 }
 
 .csm-sqd-q-col {
@@ -1806,11 +1818,25 @@ textarea:focus {
 
 @media (max-width: 640px) {
   .csm-paper {
-    padding: 1rem;
+    padding: 0.75rem;
   }
 
   .csm-top-row {
-    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .csm-control-no {
+    font-size: 0.72rem;
+  }
+
+  .csm-paper input.csm-line-short {
+    width: 64px;
+  }
+
+  .csm-arta-box {
+    font-size: 0.56rem;
+    min-width: 135px;
+    padding: 0.22rem 0.4rem;
   }
 
   .csm-cc-col-2 {
@@ -1819,6 +1845,44 @@ textarea:focus {
 
   .csm-cc-options {
     padding-left: 1.25rem;
+  }
+
+  .csm-sqd-table {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .csm-sqd-q-col {
+    width: 34%;
+  }
+
+  .csm-sqd-rate-col {
+    width: 11%;
+    font-size: 0.58rem;
+    line-height: 1.12;
+  }
+
+  .csm-sqd-table th,
+  .csm-sqd-table td {
+    padding: 0.24rem 0.14rem;
+  }
+
+  .csm-face-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .csm-na-title {
+    font-size: 0.76rem;
+  }
+
+  .csm-na-sub {
+    font-size: 0.52rem;
+  }
+
+  .csm-sqd-btn {
+    min-height: 30px;
+    font-size: 0.92rem;
   }
 }
 

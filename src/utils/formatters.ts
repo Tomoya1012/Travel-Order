@@ -25,7 +25,9 @@ export function formatDateTime(value: string | null | undefined): string {
 }
 
 export function formatAuthorityLabel(authority: SigningAuthority): string {
-  return authority === 'MAYOR' ? 'Municipal Mayor' : 'Municipal Vice Mayor';
+  if (authority === 'MAYOR') return 'Municipal Mayor';
+  if (authority === 'ACTING_MAYOR') return 'Acting Municipal Mayor';
+  return 'Municipal Vice Mayor';
 }
 
 export function formatStatusLabel(status: TravelOrderStatus): string {
@@ -42,6 +44,8 @@ export function formatStatusLabel(status: TravelOrderStatus): string {
       return 'Correction Requested';
     case 'REJECTED':
       return 'Rejected';
+    case 'CANCELLED':
+      return 'Cancelled';
     default:
       return status;
   }
@@ -61,6 +65,8 @@ export function statusBadgeClass(status: TravelOrderStatus): string {
       return 'badge badge-correction';
     case 'REJECTED':
       return 'badge badge-rejected';
+    case 'CANCELLED':
+      return 'badge badge-cancelled';
     default:
       return 'badge';
   }
@@ -89,54 +95,57 @@ export function downloadFile(filename: string, content: string, mimeType: string
   URL.revokeObjectURL(url);
 }
 
+function formatShortDateManila(value: string | null | undefined): string {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Manila',
+    month: '2-digit',
+    day: '2-digit',
+    year: '2-digit',
+  }).format(date);
+}
+
+function formatTravelDateRange(departureDate: string, returnDate: string): string {
+  const dep = departureDate.split('-');
+  const ret = returnDate.split('-');
+  if (dep.length !== 3 || ret.length !== 3) {
+    return departureDate === returnDate ? departureDate : `${departureDate} - ${returnDate}`;
+  }
+
+  const [depY, depM, depD] = dep;
+  const [retY, retM, retD] = ret;
+  const depYy = depY.slice(-2);
+  const retYy = retY.slice(-2);
+
+  if (departureDate === returnDate) {
+    return `${depM}/${depD}/${depYy}`;
+  }
+  if (depY === retY && depM === retM) {
+    return `${depM}/${depD}-${retD}/${depYy}`;
+  }
+  return `${depM}/${depD}/${depYy}-${retM}/${retD}/${retYy}`;
+}
+
 export function exportOrdersToCsv(orders: AdminTravelOrder[]): void {
   const headers = [
-    'Reference Number',
-    'Travel Order Number',
-    'Status',
-    'Signing Authority',
-    'Applicant Name',
-    'Position',
-    'Destination',
-    'Departure Date',
-    'Return Date',
-    'Purpose of Travel',
-    'Transportation',
-    'Accommodation Type',
-    'Persons to be Contacted',
-    'Department Head',
-    'Submission Date',
-    'Verification Date',
-    'Verified By',
-    'Approval Date',
-    'Approved By',
-    'Remarks',
-    'Print Count',
+    'TO#',
+    'Date Applied',
+    'Date of travel',
+    'Name',
+    'Purpose',
+    'Place/Destination',
   ];
 
   const rows = orders.map((o) =>
     [
-      o.reference_number,
       o.travel_order_number || '',
-      formatStatusLabel(o.status),
-      formatAuthorityLabel(o.signing_authority),
+      formatShortDateManila(o.submission_date),
+      formatTravelDateRange(o.departure_date, o.return_date),
       o.applicant_name,
-      o.position,
-      o.destination,
-      o.departure_date,
-      o.return_date,
       o.purpose,
-      o.transportation,
-      o.accommodation_type,
-      o.persons_contacted,
-      o.department_head,
-      o.submission_date,
-      o.verification_date || '',
-      o.verified_by_email || '',
-      o.approval_date || '',
-      o.approved_by_email || '',
-      o.remarks || '',
-      o.print_count,
+      o.destination,
     ]
       .map(escapeCsvCell)
       .join(',')
