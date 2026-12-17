@@ -37,7 +37,7 @@ create table if not exists public.travel_orders (
   reference_number text not null unique,
   tracking_token text not null unique,
   travel_order_number text,
-  signing_authority text not null check (signing_authority in ('MAYOR', 'VICE_MAYOR')),
+  signing_authority text not null check (signing_authority in ('MAYOR', 'VICE_MAYOR', 'ACTING_MAYOR')),
   applicant_name text not null,
   position text not null,
   destination text not null,
@@ -55,7 +55,8 @@ create table if not exists public.travel_orders (
       'VERIFIED',
       'APPROVED',
       'CORRECTION_REQUESTED',
-      'REJECTED'
+      'REJECTED',
+      'CANCELLED'
     )
   ),
   submission_date timestamptz not null default now(),
@@ -866,6 +867,9 @@ begin
   if v_row.signing_authority = 'MAYOR' then
     v_sig_name := v_settings.mayor_name;
     v_sig_title := v_settings.mayor_title;
+  elsif v_row.signing_authority = 'ACTING_MAYOR' then
+    v_sig_name := coalesce(nullif(trim(v_row.signatory_name_snapshot), ''), v_settings.vice_mayor_name);
+    v_sig_title := coalesce(nullif(trim(v_row.signatory_title_snapshot), ''), 'Acting Municipal Mayor');
   else
     v_sig_name := v_settings.vice_mayor_name;
     v_sig_title := v_settings.vice_mayor_title;
@@ -1064,6 +1068,289 @@ begin
 end;
 $$;
 
+-- 7. EDIT APPROVED TRAVEL ORDER (active HR/Admin only; preserves TO# and sequences)
+create or replace function public.admin_update_approved_order(
+  p_order_id uuid,
+  p_applicant_name text,
+  p_position text,
+  p_destination text,
+  p_departure_date date,
+  p_return_date date,
+  p_purpose text,
+  p_transportation text,
+  p_accommodation_type text,
+  p_persons_contacted text,
+  p_department_head text,
+  p_remarks text default null
+)
+returns public.travel_orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.travel_orders%rowtype;
+  v_admin public.admin_users%rowtype;
+begin
+  if not public.is_active_admin() then
+    raise exception 'Unauthorized: HR/Admin access required.';
+  end if;
+
+  select * into v_admin from public.admin_users where id = auth.uid();
+  select * into v_row from public.travel_orders where id = p_order_id for update;
+
+  if not found then
+    raise exception 'Application not found.';
+  end if;
+
+  if v_row.status <> 'APPROVED' then
+    raise exception 'Only approved travel orders can be edited here.';
+  end if;
+
+  if length(trim(coalesce(p_applicant_name, ''))) = 0
+     or length(trim(coalesce(p_position, ''))) = 0
+     or length(trim(coalesce(p_destination, ''))) = 0
+     or length(trim(coalesce(p_purpose, ''))) = 0
+     or length(trim(coalesce(p_transportation, ''))) = 0
+     or length(trim(coalesce(p_accommodation_type, ''))) = 0
+     or length(trim(coalesce(p_persons_contacted, ''))) = 0
+     or length(trim(coalesce(p_department_head, ''))) = 0 then
+    raise exception 'All travel order fields are required.';
+  end if;
+
+  if p_departure_date is null or p_return_date is null or p_return_date < p_departure_date then
+    raise exception 'Return date cannot be earlier than departure date.';
+  end if;
+
+  update public.travel_orders
+  set
+    applicant_name = trim(p_applicant_name),
+    position = trim(p_position),
+    destination = trim(p_destination),
+    departure_date = p_departure_date,
+    return_date = p_return_date,
+    purpose = trim(p_purpose),
+    transportation = trim(p_transportation),
+    accommodation_type = trim(p_accommodation_type),
+    persons_contacted = trim(p_persons_contacted),
+    department_head = trim(p_department_head),
+    remarks = coalesce(nullif(trim(p_remarks), ''), remarks),
+    updated_at = now()
+  where id = p_order_id
+  returning * into v_row;
+
+  insert into public.audit_logs (action, travel_order_id, actor_id, actor_label, description)
+  values (
+    'APPROVED_ORDER_EDITED',
+    v_row.id,
+    auth.uid(),
+    v_admin.email,
+    'Edited approved travel order ' || coalesce(v_row.travel_order_number, v_row.reference_number) ||
+      case when length(trim(coalesce(p_remarks, ''))) > 0 then ' — Remarks: ' || trim(p_remarks) else '.' end
+  );
+
+  return v_row;
+end;
+$$;
+
+-- 8. CANCEL APPROVED TRAVEL ORDER (active HR/Admin only; requires remarks)
+create or replace function public.admin_cancel_approved_order(
+  p_order_id uuid,
+  p_remarks text
+)
+returns public.travel_orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.travel_orders%rowtype;
+  v_admin public.admin_users%rowtype;
+begin
+  if not public.is_active_admin() then
+    raise exception 'Unauthorized: HR/Admin access required.';
+  end if;
+
+  if length(trim(coalesce(p_remarks, ''))) = 0 then
+    raise exception 'Cancellation remarks are required.';
+  end if;
+
+  select * into v_admin from public.admin_users where id = auth.uid();
+  select * into v_row from public.travel_orders where id = p_order_id for update;
+
+  if not found then
+    raise exception 'Application not found.';
+  end if;
+
+  if v_row.status <> 'APPROVED' then
+    raise exception 'Only approved travel orders can be marked as cancelled.';
+  end if;
+
+  update public.travel_orders
+  set
+    status = 'CANCELLED',
+    remarks = trim(p_remarks),
+    updated_at = now()
+  where id = p_order_id
+  returning * into v_row;
+
+  insert into public.audit_logs (action, travel_order_id, actor_id, actor_label, description)
+  values (
+    'APPROVED_ORDER_CANCELLED',
+    v_row.id,
+    auth.uid(),
+    v_admin.email,
+    'Cancelled approved travel order ' || coalesce(v_row.travel_order_number, v_row.reference_number) ||
+      ' — Reason: ' || trim(p_remarks)
+  );
+
+  return v_row;
+end;
+$$;
+
+-- 9. UPDATE SIGNING AUTHORITY (pending or approved; supports MAYOR, VICE_MAYOR, ACTING_MAYOR)
+create or replace function public.admin_update_signing_authority(
+  p_order_id uuid,
+  p_signing_authority text,
+  p_acting_mayor_name text default null
+)
+returns public.travel_orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.travel_orders%rowtype;
+  v_admin public.admin_users%rowtype;
+  v_settings public.app_settings%rowtype;
+  v_acting_name text;
+begin
+  if not public.is_active_admin() then
+    raise exception 'Unauthorized: HR/Admin access required.';
+  end if;
+
+  if p_signing_authority not in ('MAYOR', 'VICE_MAYOR', 'ACTING_MAYOR') then
+    raise exception 'Invalid signing authority.';
+  end if;
+
+  v_acting_name := nullif(trim(coalesce(p_acting_mayor_name, '')), '');
+  if p_signing_authority = 'ACTING_MAYOR' and v_acting_name is null then
+    raise exception 'Acting Municipal Mayor name is required.';
+  end if;
+
+  select * into v_admin from public.admin_users where id = auth.uid();
+  select * into v_row from public.travel_orders where id = p_order_id for update;
+
+  if not found then
+    raise exception 'Application not found.';
+  end if;
+
+  if v_row.status in ('REJECTED', 'CANCELLED') then
+    raise exception 'Cannot change signing authority for rejected or cancelled travel orders.';
+  end if;
+
+  if p_signing_authority = 'ACTING_MAYOR' then
+    update public.travel_orders
+    set
+      signing_authority = 'ACTING_MAYOR',
+      signatory_name_snapshot = v_acting_name,
+      signatory_title_snapshot = 'Acting Municipal Mayor',
+      updated_at = now()
+    where id = p_order_id
+    returning * into v_row;
+  elsif v_row.status = 'APPROVED' then
+    select * into v_settings from public.app_settings where id = 1;
+    update public.travel_orders
+    set
+      signing_authority = p_signing_authority,
+      signatory_name_snapshot = case
+        when p_signing_authority = 'MAYOR' then v_settings.mayor_name
+        else v_settings.vice_mayor_name
+      end,
+      signatory_title_snapshot = case
+        when p_signing_authority = 'MAYOR' then v_settings.mayor_title
+        else v_settings.vice_mayor_title
+      end,
+      updated_at = now()
+    where id = p_order_id
+    returning * into v_row;
+  else
+    update public.travel_orders
+    set
+      signing_authority = p_signing_authority,
+      signatory_name_snapshot = null,
+      signatory_title_snapshot = null,
+      updated_at = now()
+    where id = p_order_id
+    returning * into v_row;
+  end if;
+
+  insert into public.audit_logs (action, travel_order_id, actor_id, actor_label, description)
+  values (
+    'SIGNING_AUTHORITY_UPDATED',
+    v_row.id,
+    auth.uid(),
+    v_admin.email,
+    'Changed signing authority for ' || coalesce(v_row.travel_order_number, v_row.reference_number) ||
+      ' to ' || p_signing_authority ||
+      case when p_signing_authority = 'ACTING_MAYOR' then ' (' || v_acting_name || ')' else '' end || '.'
+  );
+
+  return v_row;
+end;
+$$;
+
+-- ============================================================================
+-- 10. ARTA Client Satisfaction Measurement (CSM) Survey Responses
+-- ============================================================================
+create table if not exists public.csm_responses (
+  id uuid primary key default gen_random_uuid(),
+  control_no text,
+  client_type text not null,
+  survey_date date,
+  sex text,
+  age integer,
+  region_of_residence text,
+  service_availed text,
+  cc1 text not null,
+  cc2 text,
+  cc3 text,
+  sqd0 text not null,
+  sqd1 text not null,
+  sqd2 text not null,
+  sqd3 text not null,
+  sqd4 text not null,
+  sqd5 text not null,
+  sqd6 text not null,
+  sqd7 text not null,
+  sqd8 text not null,
+  suggestions text,
+  email text,
+  contact_no text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.csm_responses enable row level security;
+
+create policy "Allow public insert on csm_responses"
+  on public.csm_responses
+  for insert
+  to anon, authenticated
+  with check (true);
+
+create policy "Allow active admins to read csm_responses"
+  on public.csm_responses
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.admin_users
+      where admin_users.id = auth.uid()
+        and admin_users.is_active = true
+    )
+  );
+
 -- ============================================================================
 -- Table Grants (RLS enforces row-level access on all tables)
 -- ============================================================================
@@ -1076,6 +1363,8 @@ grant update on public.app_settings to authenticated;
 grant select on public.admin_users to authenticated;
 grant select on public.travel_orders to authenticated;
 grant select on public.audit_logs to authenticated;
+grant insert on table public.csm_responses to anon, authenticated;
+grant select on table public.csm_responses to authenticated;
 
 -- ============================================================================
 -- Function Execute Grants
@@ -1095,6 +1384,9 @@ revoke execute on function public.admin_verify_order(uuid,text) from public, ano
 revoke execute on function public.admin_approve_order(uuid,text) from public, anon, authenticated;
 revoke execute on function public.admin_request_correction(uuid,text) from public, anon, authenticated;
 revoke execute on function public.admin_reject_order(uuid,text) from public, anon, authenticated;
+revoke execute on function public.admin_update_approved_order(uuid,text,text,text,date,date,text,text,text,text,text,text) from public, anon, authenticated;
+revoke execute on function public.admin_cancel_approved_order(uuid,text) from public, anon, authenticated;
+revoke execute on function public.admin_update_signing_authority(uuid,text,text) from public, anon, authenticated;
 revoke execute on function public.admin_update_settings(text,text,text,text,integer,integer) from public, anon, authenticated;
 
 grant execute on function public.is_active_admin() to authenticated;
@@ -1110,4 +1402,7 @@ grant execute on function public.admin_verify_order(uuid,text) to authenticated;
 grant execute on function public.admin_approve_order(uuid,text) to authenticated;
 grant execute on function public.admin_request_correction(uuid,text) to authenticated;
 grant execute on function public.admin_reject_order(uuid,text) to authenticated;
+grant execute on function public.admin_update_approved_order(uuid,text,text,text,date,date,text,text,text,text,text,text) to authenticated;
+grant execute on function public.admin_cancel_approved_order(uuid,text) to authenticated;
+grant execute on function public.admin_update_signing_authority(uuid,text,text) to authenticated;
 grant execute on function public.admin_update_settings(text,text,text,text,integer,integer) to authenticated;
