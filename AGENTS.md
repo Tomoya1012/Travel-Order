@@ -37,7 +37,7 @@
 
 ## `feat/hrmis-leave` branch isolation
 
-- This branch is frozen from changes to `supabase/`, `.github/workflows/supabase-migrations.yml`, `src/services/travelOrderService.ts`, `src/types/travelOrder.ts`, and the Travel Order / CSM components (`AdminDashboard.tsx`, `CsmSurvey.tsx`, `CsmResponsesTab.tsx`, and `TrackingPage.tsx`). Leave Management uses the separate Java 21 / Spring Boot API under `backend-java/`; the former Python service under `backend/` is retained untouched until Java verification is complete.
+- This branch is frozen from changes to `supabase/`, `.github/workflows/supabase-migrations.yml`, `src/services/travelOrderService.ts`, `src/types/travelOrder.ts`, and the Travel Order / CSM components (`AdminDashboard.tsx`, `CsmSurvey.tsx`, `CsmResponsesTab.tsx`, and `TrackingPage.tsx`). Leave Management uses the separate Java 21 / Spring Boot API under `backend-java/` (the former Python service under `backend/` was removed on 2026-12-17).
 - Keep all Leave, Employee, and Calculator HTTP calls in `src/services/apiClient.ts` and `src/services/leaveService.ts`; do not route them through the Supabase Travel Order service. The browser API base is configured by `VITE_API_BASE_URL` and defaults to local Docker at `http://localhost:8000/api/v1`.
 - Local services are started from the repository root with `docker compose -f infra/docker-compose.yml up --build`. Compose builds `backend-java/`, mounts fresh `hrmis_java_data`, and binds PostgreSQL/API only to `127.0.0.1:55432` / `127.0.0.1:8000`. Copy root `.env.example` to ignored `.env`; examples must remain placeholders only.
 - Java development from `backend-java/` requires Java 21; run `mvnw.cmd test` on Windows (or `./mvnw test` on Unix). The React verification command remains `npm.cmd run build` from the repository root.
@@ -206,3 +206,4 @@ This section records repository work completed by Codex on feat/hrmis-leave. For
 - Executed `git diff --check` and `git diff --name-status`: **PASS** (zero edits to protected Travel Order / CSM / Supabase paths).
 - Added `backend-java/target/`, `backend-java/.env`, `*.log`, and `*.hprof` to `.gitignore`.
 - **UNVERIFIED:** `.\mvnw.cmd -Pintegration verify` (Testcontainers PostgreSQL) could not complete because Docker Desktop (`29.10.2`) left pulled containers (`testcontainers/ryuk:0.12.0` and `postgres:17.11-alpine`) stuck in `Created` state on this host.
+- Removed the former Python/FastAPI `backend/` directory and Python-only `.gitignore` entries per user decision to use Java 21 / Spring Boot exclusively.
